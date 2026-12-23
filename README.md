@@ -32,18 +32,30 @@ The *exponent* of a word is its length divided by a period, so squares have expo
 | `Check.below`, `Check.fixed_lists` | Theorem 1 after a given word, and for one list at each position |
 | `Check.constant` | offering the same letters every time gives equality |
 
-**Not in Lean:** the theorem that only constant lists attain the minimum among lists fixed in advance, the consequences in Section 10, and the counterexamples in Section 11.
+[`CheckMore.lean`](CheckMore.lean) has further results, with the same definitions:
 
-The proof is in [`PowerFree/`](PowerFree/), about 8,800 lines; [`PowerFree.lean`](PowerFree.lean) lists which lemma of the paper is which Lean theorem. It uses only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry` and no `native_decide`. `Challenge.lean` has the same statements as `Check.lean`, without proofs. General facts about words and trees are in [`LargeLists/`](LargeLists/), about 550 lines copied from [Square-free words from large lists](https://github.com/Sinity/square-free-large-lists), which treats squares. Version 2 of that paper, which this one cites, is available as a [PDF on GitHub](https://github.com/Sinity/square-free-large-lists/blob/3d6fb55/paper/square-free-large-lists.pdf) and on [Diderot](https://projectdiderot.com/papers/0f5d39a9-69c3-46f3-a5d4-be5349991059); its Hexagon number is [2612.06026](https://hexagonmath.org/2612.06026).
+| Lean name | Statement |
+|---|---|
+| `Check.fixed_lists_eq` | one list for each position: in the cases of Theorem 1 only equal lists leave the fewest words, from the first length at which a word is excluded |
+| `Check.power_free_eq` | the same for *k*-th powers: *k* ≥ 3 for *q* ≥ 3, *k* ≥ 4 for *q* = 2 |
+| `Check.exponent_free_eq`, `Check.exponent_plus_free_eq` | the same for all exponents β in the ranges of `Check.exponent_free` and `Check.exponent_plus_free` |
+| `Check.growth`, `Check.growth_nil` | a lower bound for the growth of the number of words, for any lists |
+| `Check.long_words` | words of every length without exponents above 1 + 1/*t* from lists of *q* ≥ *t* + 2√*t* letters |
+| `Check.five_thirds`, `Check.eight_fifths`, `Check.eight_fifths_plus`, `Check.three_halves_plus` | below exponent 2, *q* = 3 and length 8: some lists leave 24 words, a constant list 30 |
+| `Check.three_halves`, `Check.seven_fifths_plus` | *q* = 4 and length 9: 192 against 216 |
+
+**Not in Lean:** growth rates, random letters, the bounds on the list repetition threshold, infinite words and circular words (Section 10); Lemma 15; and the counterexamples for *q* = 5, which rest on two programs.
+
+The proof is in [`PowerFree/`](PowerFree/), about 9,970 lines; [`PowerFree.lean`](PowerFree.lean) lists which lemma of the paper is which Lean theorem. It uses only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry` and no `native_decide`. `Challenge.lean` has the statements of `Check.lean` and `CheckMore.lean`, without proofs. General facts about words and trees are in [`LargeLists/`](LargeLists/), about 550 lines copied from [Square-free words from large lists](https://github.com/Sinity/square-free-large-lists), which treats squares. Version 2 of that paper, which this one cites, is available as a [PDF on GitHub](https://github.com/Sinity/square-free-large-lists/blob/3d6fb55/paper/square-free-large-lists.pdf) and on [Diderot](https://projectdiderot.com/papers/0f5d39a9-69c3-46f3-a5d4-be5349991059); its Hexagon number is [2612.06026](https://hexagonmath.org/2612.06026).
 
 ```sh
 lake exe cache get
-lake build                                 # prints the axiom report from Check.lean
+lake build                                 # prints the axiom reports
 export PATH="$(lean --print-prefix)/bin:$PATH"   # Comparator needs nanoda_bin from the Lean toolchain
-lake comparator --config comparator.json   # Challenge.lean against Check.lean
+lake comparator --config comparator.json   # Challenge.lean against the proofs
 ```
 
-We built the project from nothing in a new folder. Comparator and independent proof checkers have not been run on this version yet; the results will be added here. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
+We built version 3 from a fresh clone. Two independent proof checkers, NanoDa and con-ron, have accepted all 24 statements and their proofs, exported from that build. Comparator has not been run on this version yet. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
 
 ## Scripts
 
@@ -60,6 +72,7 @@ The others are checks and searches:
 - `scripts/constants.py`, `scripts/short_lists.py`: all numerical comparisons of the paper in exact fractions; the second also checks the words of Section 7.
 - `scripts/structure.py`, `scripts/numeric.py`: tests of the lemmas on random and on short words (`runs.py` has the shared functions).
 - `scripts/beyond.cc`, `scripts/beyondcap.cc`, `scripts/slow.cc`: the counts in the table of counterexamples. `slow.cc` shares no code with the other two.
+- `scripts/ties.cc`, `scripts/stretch.py`: exact small cases for Section 9.
 
 `numeric.py` takes the number of a case, 0 to 5, and `structure.py` a random seed and a time limit in seconds. The C++ programs take a class, *q* and *n*. This finds the smallest counterexample, exponent 5/3 with *q* = 3 and *n* = 8, in both ways:
 

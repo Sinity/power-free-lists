@@ -500,11 +500,10 @@ section Large
 variable (hc : MatchSeq c μ) (hl : Rates c β μ lam φ κ ω)
 include hc hl
 
-/-- A new letter `o` is better than a letter `y` of `S`, by more than any fee. -/
-theorem gap_old {S : List β} {y o : β} (hS : Good c S) (ho : o ∉ S) (hy : y ∈ S) {k : ℕ} {f : ℝ}
-    (hf : FeeLe c β ω (S.length+1) k f) :
-    (F c (S ++ [y]) k : ℝ) + f ≤ F c (S ++ [o]) k := by
-  obtain ⟨B, R, rfl, hyR⟩ := LargeLists.last_split hy
+/-- A new letter `o` is better than a letter `y` that stands `|R| + 1` places before it. -/
+theorem gap_split {B R : List β} {y o : β} (hS : Good c (B ++ y :: R)) (hyR : y ∉ R)
+    (ho : o ∉ B ++ y :: R) {k : ℕ} {f : ℝ} (hf : FeeLe c β (lam^μ * ω) (R.length+1) k f) :
+    (F c ((B ++ y :: R) ++ [y]) k : ℝ) + f ≤ F c ((B ++ y :: R) ++ [o]) k := by
   have hL : (B ++ y :: R).length = B.length + 1 + R.length := by simp; omega
   have hcQ := hc.lt (show 1 ≤ R.length + 1 by omega)
   obtain ⟨p, hpl, hp⟩ := exists_periodic ((B ++ y :: R) ++ [o]) (Q := R.length+1) (by omega)
@@ -512,15 +511,10 @@ theorem gap_old {S : List β} {y o : β} (hS : Good c S) (ho : o ∉ S) (hy : y 
   have e : (B ++ y :: R) ++ [o] ++ p = (B ++ y :: R) ++ o :: p := by simp
   rw [e, List.length_append, List.length_singleton, ← hpl] at hp
   have h1 := exchange hc hS hyR ho (by omega) hp k
-  have hstep := hc.step (R.length+1) (by omega)
-  have hmono := hc.add_sub_le (show 1 ≤ R.length+1+1 by omega)
-    (show R.length+1+1 ≤ (B ++ y :: R).length + 1 by omega)
-  have h0 := hl.pos
-  have hφ := hl.nonneg.trans hl.le
   have h9 := crossing_nonneg (c := c) (β := β) ((B ++ y :: R).length+1) k
   rcases Nat.lt_or_ge k (c (R.length+1)) with hk | hk
   · rw [ite_eq_right (by omega), crossing_eq_zero hc (by omega) hk.le] at h1
-    have := hf.1 (by omega)
+    have := hf.1 hk
     linarith
   · rw [ite_eq_left hk] at h1
     have h2 := lower_exchange hc hl hS hyR ho (by omega) hp (k - c (R.length+1))
@@ -531,22 +525,36 @@ theorem gap_old {S : List β} {y o : β} (hS : Good c S) (ho : o ∉ S) (hy : y 
         (f := fun a => F c ((B ++ y :: R) ++ o :: p ++ [a]) (k - c (R.length+1)))
         (fun _ _ => Nat.zero_le _) (mem_univ y)
     have h3 := hl.crossing_le _ _ (show 1 ≤ R.length+1 by omega) hk
-    have hW : (0:ℝ) ≤ W c β (k - c (R.length+1)) := by positivity
-    have h4 : f ≤ lam^μ * ω * W c β (k - c (R.length+1)) := by
-      rcases Nat.lt_or_ge k (c ((B ++ y :: R).length+1)) with hk' | hk'
-      · exact (hf.1 hk').trans (by positivity)
-      · have h5 := hl.ratio (k := k - c (R.length+1))
-          (i := c ((B ++ y :: R).length+1) - c (R.length+1)) (by omega)
-        rw [show k - c (R.length+1) - (c ((B ++ y :: R).length+1) - c (R.length+1)) =
-          k - c ((B ++ y :: R).length+1) by omega] at h5
-        have h6 : lam^(c ((B ++ y :: R).length+1) - c (R.length+1)) ≤ lam^μ :=
-          pow_le_pow_of_le_one h0.le hl.lt_one.le (by omega)
-        calc _ ≤ _ := hf.2 hk'
-          _ ≤ ω * (lam^μ * W c β (k - c (R.length+1))) :=
-              mul_le_mul_of_nonneg_left (h5.trans (mul_le_mul_of_nonneg_right h6 hW)) hφ
-          _ = _ := by ring
-    have h7 := mul_le_mul_of_nonneg_right hl.old_letter hW
+    have h4 := hf.2 hk
+    have h7 := mul_le_mul_of_nonneg_right hl.old_letter
+      (Nat.cast_nonneg (α := ℝ) (W c β (k - c (R.length+1))))
     linarith
+
+/-- A new letter `o` is better than a letter `y` of `S`, by more than any fee. -/
+theorem gap_old {S : List β} {y o : β} (hS : Good c S) (ho : o ∉ S) (hy : y ∈ S) {k : ℕ} {f : ℝ}
+    (hf : FeeLe c β ω (S.length+1) k f) :
+    (F c (S ++ [y]) k : ℝ) + f ≤ F c (S ++ [o]) k := by
+  obtain ⟨B, R, rfl, hyR⟩ := LargeLists.last_split hy
+  have hL : (B ++ y :: R).length = B.length + 1 + R.length := by simp; omega
+  have hstep := hc.step (R.length+1) (by omega)
+  have hmono := hc.add_sub_le (show 1 ≤ R.length+1+1 by omega)
+    (show R.length+1+1 ≤ (B ++ y :: R).length + 1 by omega)
+  have h0 := hl.pos
+  have hφ := hl.nonneg.trans hl.le
+  refine gap_split hc hl hS hyR ho ⟨fun hk => hf.1 (by omega), fun hk => ?_⟩
+  have hW : (0:ℝ) ≤ W c β (k - c (R.length+1)) := by positivity
+  rcases Nat.lt_or_ge k (c ((B ++ y :: R).length+1)) with hk' | hk'
+  · exact (hf.1 hk').trans (by positivity)
+  · have h5 := hl.ratio (k := k - c (R.length+1))
+      (i := c ((B ++ y :: R).length+1) - c (R.length+1)) (by omega)
+    rw [show k - c (R.length+1) - (c ((B ++ y :: R).length+1) - c (R.length+1)) =
+      k - c ((B ++ y :: R).length+1) by omega] at h5
+    have h6 : lam^(c ((B ++ y :: R).length+1) - c (R.length+1)) ≤ lam^μ :=
+      pow_le_pow_of_le_one h0.le hl.lt_one.le (by omega)
+    calc _ ≤ _ := hf.2 hk'
+      _ ≤ ω * (lam^μ * W c β (k - c (R.length+1))) :=
+          mul_le_mul_of_nonneg_left (h5.trans (mul_le_mul_of_nonneg_right h6 hW)) hφ
+      _ = _ := by ring
 
 theorem oldLe_of_rates : OldLe c β := by
   intro S y o hS ho hy k

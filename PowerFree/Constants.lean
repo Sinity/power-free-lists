@@ -155,6 +155,11 @@ theorem crossing_one_le (hc : MatchSeq c μ) (h0 : 0 < lam) (hlt : lam < 1)
             (mul_le_mul_of_nonneg_right h4 (by positivity))) h1
       _ = _ := by ring
 
+theorem Constants.feeBound_pos {q : ℕ} (hl : Constants q μ lam) (hμ : 1 ≤ μ) :
+    0 < feeBound q μ lam :=
+  add_pos_of_nonneg_of_pos (feeRate_nonneg hl.pos hl.lt_one hl.mul_lt hμ)
+    (mul_pos two_pos (pow_pos hl.pos 4))
+
 theorem Constants.rates (hl : Constants (Fintype.card β) μ lam) (hc : MatchSeq c μ) :
     Rates c β μ lam (feeRate (Fintype.card β) μ lam) (lam^2 * feeRate (Fintype.card β) μ lam)
       (feeBound (Fintype.card β) μ lam) := by

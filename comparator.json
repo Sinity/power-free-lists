@@ -1,6 +1,6 @@
 {
   "challenge_module": "Challenge",
-  "solution_module": "Check",
+  "solution_module": "CheckMore",
   "theorem_names": [
     "Check.match_sequences",
     "Check.match_sequences_three",
@@ -12,7 +12,20 @@
     "Check.power_free_below",
     "Check.overlap_free",
     "Check.exponent_free",
-    "Check.exponent_plus_free"
+    "Check.exponent_plus_free",
+    "Check.five_thirds",
+    "Check.eight_fifths",
+    "Check.eight_fifths_plus",
+    "Check.three_halves_plus",
+    "Check.three_halves",
+    "Check.seven_fifths_plus",
+    "Check.growth",
+    "Check.growth_nil",
+    "Check.long_words",
+    "Check.fixed_lists_eq",
+    "Check.power_free_eq",
+    "Check.exponent_free_eq",
+    "Check.exponent_plus_free_eq"
   ],
   "definition_names": [],
   "permitted_axioms": [

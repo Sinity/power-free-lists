@@ -340,10 +340,13 @@ theorem treeBound_two_of_four_le (hc : MatchSeq c 3) (h4 : 4 ≤ c 1)
       (1/2 + ((8/15)^5/(1 - 8/15) + (8/15)^7/(1 - (8/15)^3))) ≤ 1 := by norm_num
   linarith
 
+theorem twoConstants_three :
+    TwoConstants 3 2 7 (25/43) (3171/10000) (624/10000) (3621/10000) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [feeRate, farRate_two]
+
 /-- Two letters and fourth powers. -/
 theorem treeBound_two_four (hq : Fintype.card β = 2) : TreeBound (fun p => 3 * p) β α := by
-  have hl : TwoConstants 3 2 7 (25/43) (3171/10000) (624/10000) (3621/10000) := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [feeRate, farRate_two]
+  have hl := twoConstants_three
   have hc : MatchSeq (fun p => 3 * p) 3 := ⟨by norm_num, by norm_num, fun p _ => by omega⟩
   refine treeBound_two hl hc (by norm_num) (by norm_num) le_rfl (by norm_num) (by norm_num)
     (Or.inr fun N => Nat.dvd_mul_left _ _) (fun _ => Or.inl (Nat.dvd_mul_left _ _))

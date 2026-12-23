@@ -1,6 +1,6 @@
 name = "PowerFree"
 version = "0.1.0"
-defaultTargets = ["Challenge", "Check"]
+defaultTargets = ["Challenge", "Check", "CheckMore"]
 
 [[require]]
 name = "mathlib"
@@ -16,4 +16,4 @@ name = "LargeLists"
 
 [[lean_lib]]
 name = "PowerFree"
-roots = ["PowerFree", "Check"]
+roots = ["PowerFree", "Check", "CheckMore"]

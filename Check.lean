@@ -164,7 +164,7 @@ theorem fixed_lists (c : ℕ → ℕ) (h1 : 2 ≤ c 1) (q : ℕ)
 
 /-- Equality if the same letters are offered every time. -/
 theorem constant (c : ℕ → ℕ) (n : ℕ) (α : Type) (A : Finset α) :
-    Set.ncard {w ∈ paths (fun _ => A) n | Good c w} =
+    Set.ncard {w ∈ paths (fun _u => A) n | Good c w} =
       Set.ncard {w : List (Fin A.card) | w.length = n ∧ Good c w} := by
   classical
   refine Eq.trans ?_ ((PowerFree.constant c n A).trans ?_)

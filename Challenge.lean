@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Set.Card
 
 @[expose] public section
@@ -20,10 +21,17 @@ words of length `n` can be written as over one fixed alphabet of `q` letters:
 * `match_sequences`, `match_sequences_three`: a common generalization;
 * `below`, `power_free_below`: the same when a word has already been written;
 * `fixed_lists`: one list for each position;
-* `constant`: equality if the same letters are offered every time.
+* `constant`: equality if the same letters are offered every time;
+* `five_thirds`, `eight_fifths`, `eight_fifths_plus`, `three_halves_plus`, `three_halves`,
+  `seven_fifths_plus`: below exponent 2 constant lists do not always give the least number of words.
+* `fixed_lists_eq`, `power_free_eq`, `exponent_free_eq`, `exponent_plus_free_eq`: if one list is
+  fixed for each position, only equal lists attain the least number of words.
+* `growth`, `growth_nil`: the number of good continuations grows at least by a constant factor.
+* `long_words`: words of every length without exponents above `1 + 1/t` from lists of `q` letters,
+  if `t + 2 √t ≤ q`.
 
-This file has the definitions and the statements. The proofs are in `Check.lean`, which repeats
-both, and in `PowerFree/`.
+This file has the definitions and the statements. The proofs are in `Check.lean` and
+`CheckMore.lean`, which repeat both, and in `PowerFree/`.
 -/
 
 namespace Check
@@ -110,7 +118,7 @@ theorem fixed_lists (c : ℕ → ℕ) (h1 : 2 ≤ c 1) (q : ℕ)
 
 /-- Equality if the same letters are offered every time. -/
 theorem constant (c : ℕ → ℕ) (n : ℕ) (α : Type) (A : Finset α) :
-    Set.ncard {w ∈ paths (fun _ => A) n | Good c w} =
+    Set.ncard {w ∈ paths (fun _u => A) n | Good c w} =
       Set.ncard {w : List (Fin A.card) | w.length = n ∧ Good c w} := by
   sorry
 
@@ -162,6 +170,110 @@ theorem exponent_plus_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentPlusFree β w} ≤
       Set.ncard {w ∈ paths choices n | ExponentPlusFree β w} := by
+  sorry
+
+/-! ## Below exponent 2 -/
+
+/-- Exponent `5/3`: some lists of three letters leave 24 words of length 8, one alphabet 30. -/
+theorem five_thirds : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 3) ∧
+    Set.ncard {w ∈ paths choices 8 | ExponentFree (5/3) w} = 24 ∧
+    Set.ncard {w : List (Fin 3) | w.length = 8 ∧ ExponentFree (5/3) w} = 30 := by
+  sorry
+
+/-- Exponent `8/5`. -/
+theorem eight_fifths : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 3) ∧
+    Set.ncard {w ∈ paths choices 8 | ExponentFree (8/5) w} = 24 ∧
+    Set.ncard {w : List (Fin 3) | w.length = 8 ∧ ExponentFree (8/5) w} = 30 := by
+  sorry
+
+/-- Exponent `8/5⁺`. -/
+theorem eight_fifths_plus : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 3) ∧
+    Set.ncard {w ∈ paths choices 8 | ExponentPlusFree (8/5) w} = 24 ∧
+    Set.ncard {w : List (Fin 3) | w.length = 8 ∧ ExponentPlusFree (8/5) w} = 30 := by
+  sorry
+
+/-- Exponent `3/2⁺`. -/
+theorem three_halves_plus : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 3) ∧
+    Set.ncard {w ∈ paths choices 8 | ExponentPlusFree (3/2) w} = 24 ∧
+    Set.ncard {w : List (Fin 3) | w.length = 8 ∧ ExponentPlusFree (3/2) w} = 30 := by
+  sorry
+
+/-- Exponent `3/2`: some lists of four letters leave 192 words of length 9, one alphabet 216. -/
+theorem three_halves : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 4) ∧
+    Set.ncard {w ∈ paths choices 9 | ExponentFree (3/2) w} = 192 ∧
+    Set.ncard {w : List (Fin 4) | w.length = 9 ∧ ExponentFree (3/2) w} = 216 := by
+  sorry
+
+/-- Exponent `7/5⁺`. -/
+theorem seven_fifths_plus : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 4) ∧
+    Set.ncard {w ∈ paths choices 9 | ExponentPlusFree (7/5) w} = 192 ∧
+    Set.ncard {w : List (Fin 4) | w.length = 9 ∧ ExponentPlusFree (7/5) w} = 216 := by
+  sorry
+
+/-! ## Growth for lists -/
+
+/-- After a word whose last letter occurs in it only once, the number of good continuations
+grows with every letter at least by the factor `b`. -/
+theorem growth (c : ℕ → ℕ) (hc : ∀ p, 1 ≤ p → 1 ≤ c p) (q : ℕ) (b : ℝ) (hb : 1 ≤ b)
+    (hs : ∀ s : Finset ℕ, (∀ p ∈ s, 1 ≤ p) → b + ∑ p ∈ s, (1/b)^(c p - 1) ≤ q)
+    (k : ℕ) (α : Type) (choices : List α → Finset α) (u : List α) (x : α) (hx : x ∉ u)
+    (h : ∀ v : List α, v.length ≤ k → (choices (u ++ [x] ++ v)).card = q) :
+    b * Set.ncard {v ∈ pathsFrom choices (u ++ [x]) k | Good c (u ++ [x] ++ v)} ≤
+      Set.ncard {v ∈ pathsFrom choices (u ++ [x]) (k+1) | Good c (u ++ [x] ++ v)} := by
+  sorry
+
+/-- The same from the empty word. -/
+theorem growth_nil (c : ℕ → ℕ) (hc : ∀ p, 1 ≤ p → 1 ≤ c p) (q : ℕ) (b : ℝ) (hb : 1 ≤ b)
+    (hs : ∀ s : Finset ℕ, (∀ p ∈ s, 1 ≤ p) → b + ∑ p ∈ s, (1/b)^(c p - 1) ≤ q)
+    (k : ℕ) (α : Type) (choices : List α → Finset α)
+    (h : ∀ u : List α, u.length ≤ k → (choices u).card = q) :
+    b * Set.ncard {w ∈ paths choices k | Good c w} ≤
+      Set.ncard {w ∈ paths choices (k+1) | Good c w} := by
+  sorry
+
+/-- Lists of `q ≥ t + 2 √t` letters allow words of every length without exponents above
+`1 + 1/t`. -/
+theorem long_words (t q : ℕ) (ht : 1 ≤ t) (hq : t + 2 * √t ≤ q) (n : ℕ) (α : Type)
+    (choices : List α → Finset α) (h : ∀ u : List α, u.length < n → (choices u).card = q) :
+    ∃ w ∈ paths choices n, ExponentPlusFree (1 + 1/t) w := by
+  sorry
+
+/-! ## Equality for fixed lists -/
+
+/-- Match sequences: if a list of `q` letters is fixed for each of `n ≥ c 1 + 1` positions, then
+the least number of good words is attained only by equal lists. -/
+theorem fixed_lists_eq (c : ℕ → ℕ) (h1 : 2 ≤ c 1) (q : ℕ)
+    (hc : 4 ≤ q ∧ (∀ p, 1 ≤ p → c p + 1 ≤ c (p+1)) ∨
+      q = 3 ∧ (∀ p, 1 ≤ p → c p + 2 ≤ c (p+1)))
+    (hd : ∀ N, c (q-1) + (q-1) ≤ N → ¬ N ∣ c N)
+    (n : ℕ) (hn : c 1 + 1 ≤ n) (α : Type) (L : ℕ → Finset α) (hL : ∀ i < n, (L i).card = q) :
+    Set.ncard {w | w.length = n ∧ (∀ i a, w[i]? = some a → a ∈ L i) ∧ Good c w} =
+      Set.ncard {w : List (Fin q) | w.length = n ∧ Good c w} ↔ ∀ i < n, L i = L 0 := by
+  sorry
+
+/-- Words without `k`-th powers, `k ≥ 3` for three or more letters and `k ≥ 4` for two letters, from
+`n = k` on. -/
+theorem power_free_eq (k q : ℕ) (hq : 3 ≤ q ∧ 3 ≤ k ∨ q = 2 ∧ 4 ≤ k) (n : ℕ) (hn : k ≤ n) (α : Type)
+    (L : ℕ → Finset α) (hL : ∀ i < n, (L i).card = q) :
+    Set.ncard {w | w.length = n ∧ (∀ i a, w[i]? = some a → a ∈ L i) ∧ KthPowerFree k w} =
+      Set.ncard {w : List (Fin q) | w.length = n ∧ KthPowerFree k w} ↔ ∀ i < n, L i = L 0 := by
+  sorry
+
+/-- `β`-free words: `β > 2` for three or more letters, and `β ≥ 4` for two letters. From `n = ⌈β⌉`
+on, some words of length `n` are excluded. -/
+theorem exponent_free_eq (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 ∧ 4 ≤ β) (n : ℕ)
+    (hn : β ≤ n) (α : Type) (L : ℕ → Finset α) (hL : ∀ i < n, (L i).card = q) :
+    Set.ncard {w | w.length = n ∧ (∀ i a, w[i]? = some a → a ∈ L i) ∧ ExponentFree β w} =
+      Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentFree β w} ↔ ∀ i < n, L i = L 0 := by
+  sorry
+
+/-- `β⁺`-free words: `β ≥ 2` for three or more letters, and `β ≥ 4` for two letters. For `β = 2`
+these are the overlap-free words. -/
+theorem exponent_plus_free_eq (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q = 2 ∧ 4 ≤ β) (n : ℕ)
+    (hn : β < n) (α : Type) (L : ℕ → Finset α) (hL : ∀ i < n, (L i).card = q) :
+    Set.ncard {w | w.length = n ∧ (∀ i a, w[i]? = some a → a ∈ L i) ∧ ExponentPlusFree β w} =
+      Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentPlusFree β w} ↔
+        ∀ i < n, L i = L 0 := by
   sorry
 
 end Check

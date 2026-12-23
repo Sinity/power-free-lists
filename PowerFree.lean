@@ -1,15 +1,19 @@
 module
 
+public import PowerFree.BelowTwo
+public import PowerFree.Equality
 public import PowerFree.Exponents
 public import PowerFree.Integral
+public import PowerFree.ListGrowth
 public import PowerFree.ThreeHigh
 public import PowerFree.ThreeLow
+public import PowerFree.ThueMorse
 public import PowerFree.TwoLetters
 
 /-!
 # Power-free words from lists
 
-The statements are in `Check.lean`. Lemma numbers are those of the paper.
+The statements are in `Check.lean` and `CheckMore.lean`. Lemma numbers are those of the paper.
 
 * Lemma 1, growth: `Growth`, `W_lower`, `W_step_run`; its constants: `Constants`,
   `Constants.rates`
@@ -31,5 +35,10 @@ The statements are in `Check.lean`. Lemma numbers are those of the paper.
   `ThreeGrowth`, `LowSeq.growth`; the gaps: `ThreeGap`, `ThreeOld`, `ThreeReturn`
 * Lemma 10; two letters and all exponents from 4 on: `TwoLetters`, `Late.left_two`,
   `treeBound_two`, `ExponentSeq.treeBound_two`
+* Equality only for equal lists: `Equality`, `Rates.runLt`, `LowSeq.runLt`, `runLt_two`,
+  `le_of_minimal`, `fixed_eq`; two letters: `ThueMorse`, `exists_good_run`, and
+  `le_countFrom_below`
+* Growth for lists: `ListGrowth`, `mul_countFrom_le`, `countFrom_growth`, `sum_div_le`
+* Counterexamples below exponent 2: `BelowTwo`, `count`, `count_eq`
 * `k`-th powers as a match sequence: `Integral`, `good_mul_iff`
 -/

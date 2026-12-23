@@ -562,13 +562,20 @@ theorem treeBound_low {m : ℕ → ℕ} (hs : LowSeq c) (h : LowClass c m) (hq :
 
 /-- Exponents give almost additive match sequences. For three letters, `c 1 = 2` and `c 2 = 3` are
 all that is needed besides. -/
-theorem treeBound_of_almost_add (h1 : c 1 = 2) (h2 : c 2 = 3)
-    (hle : ∀ p q, 1 ≤ p → 1 ≤ q → c (p+q) ≤ c p + c q)
-    (hge : ∀ p q, 1 ≤ p → 1 ≤ q → c p + c q ≤ c (p+q) + 1) (hq : Fintype.card β = 3) :
-    TreeBound c β α := by
-  have hs : LowSeq c := ⟨h1, h2, fun p hp => by
-    have := hge p 1 hp le_rfl
-    omega⟩
+structure AlmostAdd (c : ℕ → ℕ) : Prop where
+  one : c 1 = 2
+  two : c 2 = 3
+  le_add : ∀ p q, 1 ≤ p → 1 ≤ q → c (p+q) ≤ c p + c q
+  add_le : ∀ p q, 1 ≤ p → 1 ≤ q → c p + c q ≤ c (p+q) + 1
+
+theorem AlmostAdd.lowSeq (h : AlmostAdd c) : LowSeq c := ⟨h.one, h.two, fun p hp => by
+  have h1 := h.one
+  have h2 := h.add_le p 1 hp le_rfl
+  omega⟩
+
+theorem AlmostAdd.treeBound (h : AlmostAdd c) (hq : Fintype.card β = 3) : TreeBound c β α := by
+  have hs := h.lowSeq
+  obtain ⟨h1, h2, hle, hge⟩ := h
   have a1 := hle 2 1 (by omega) (by omega)
   have a2 := hge 2 1 (by omega) (by omega)
   have a3 := hle 2 2 (by omega) (by omega)
@@ -602,10 +609,9 @@ theorem treeBound_of_almost_add (h1 : c 1 = 2) (h2 : c 2 = 3)
         hq hhalf
 
 /-- The exponents above 2 and up to `5/2`. -/
-theorem treeBound_ceil_low {a : ℝ} (h1 : 1 < a) (h2 : a ≤ 3/2) (hq : Fintype.card β = 3) :
-    TreeBound (fun p => ⌈a*p⌉₊) β α := by
+theorem almostAdd_ceil {a : ℝ} (h1 : 1 < a) (h2 : a ≤ 3/2) : AlmostAdd (fun p => ⌈a*p⌉₊) := by
   have h0 : ∀ p : ℕ, 0 ≤ a * p := fun p => mul_nonneg (by linarith) (Nat.cast_nonneg p)
-  refine treeBound_of_almost_add ?_ ?_ (fun p q _ _ => ?_) (fun p q _ _ => ?_) hq
+  refine ⟨?_, ?_, fun p q _ _ => ?_, fun p q _ _ => ?_⟩
   · rw [Nat.ceil_eq_iff (by omega)]
     norm_num
     constructor <;> linarith
@@ -623,11 +629,15 @@ theorem treeBound_ceil_low {a : ℝ} (h1 : 1 < a) (h2 : a ≤ 3/2) (hq : Fintype
     rw [Nat.cast_add, mul_add]
     exact Nat.lt_succ_iff.mp (by exact_mod_cast b4)
 
+theorem treeBound_ceil_low {a : ℝ} (h1 : 1 < a) (h2 : a ≤ 3/2) (hq : Fintype.card β = 3) :
+    TreeBound (fun p => ⌈a*p⌉₊) β α :=
+  (almostAdd_ceil h1 h2).treeBound hq
+
 /-- The exponents `β⁺` from `2⁺` on, for `β < 5/2`. -/
-theorem treeBound_floor_low {a : ℝ} (h1 : 1 ≤ a) (h2 : a < 3/2) (hq : Fintype.card β = 3) :
-    TreeBound (fun p => ⌊a*p⌋₊ + 1) β α := by
+theorem almostAdd_floor {a : ℝ} (h1 : 1 ≤ a) (h2 : a < 3/2) :
+    AlmostAdd (fun p => ⌊a*p⌋₊ + 1) := by
   have h0 : ∀ p : ℕ, 0 ≤ a * p := fun p => mul_nonneg (by linarith) (Nat.cast_nonneg p)
-  refine treeBound_of_almost_add ?_ ?_ (fun p q _ _ => ?_) (fun p q _ _ => ?_) hq
+  refine ⟨?_, ?_, fun p q _ _ => ?_, fun p q _ _ => ?_⟩
   · have : ⌊a*(1:ℕ)⌋₊ = 1 := by
       rw [Nat.floor_eq_iff (h0 1)]
       norm_num
@@ -655,5 +665,9 @@ theorem treeBound_floor_low {a : ℝ} (h1 : 1 ≤ a) (h2 : a < 3/2) (hq : Fintyp
       rw [mul_add]
       exact add_le_add (Nat.floor_le (h0 p)) (Nat.floor_le (h0 q))
     omega
+
+theorem treeBound_floor_low {a : ℝ} (h1 : 1 ≤ a) (h2 : a < 3/2) (hq : Fintype.card β = 3) :
+    TreeBound (fun p => ⌊a*p⌋₊ + 1) β α :=
+  (almostAdd_floor h1 h2).treeBound hq
 
 end PowerFree

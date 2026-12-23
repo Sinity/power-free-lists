@@ -14,7 +14,10 @@ project:
     repetition, given by the numbers of matches c(p) at distance p, under
     growth conditions on c and if N does not divide c(N) for large N. Two of the
     statements start from a given word.
-    Offering the same q letters at every vertex gives equality. The proof
+    Offering the same q letters at every vertex gives equality. If one list is
+    fixed for each position, only equal lists give equality, for the same
+    exponents. Further statements give a lower
+    bound for growth and counterexamples below exponent 2. The proof
     compares each vertex with the constant tree through its last q different
     letters, and pays for the powers this comparison misses with fees on edges
     that write a new letter.
@@ -34,7 +37,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.06314"
-    note: "The paper of this project, also in paper/. Its Theorems 1 and 2 are formalized here."
+    note: "The paper of this project, also in paper/. Its Theorems 1 and 2 are formalized here, and also Theorem 3 above exponent 2 and parts of Theorem 5 and of Table 7."
   - title: "Square-free words from large lists"
     authors: ["Sinity"]
     type: paper
@@ -43,9 +46,9 @@ sources:
     note: "Squares, q >= 4 (version 2); source of the method."
 status:
   scope: >-
-    The eleven theorems in comparator.json. Not covered: the theorem on
-    equality for lists fixed in advance, the consequences in Section 10 and the
-    counterexamples in Section 11.
+    The 24 theorems in comparator.json. Not covered: growth rates, random letters, the
+    bounds on the list repetition threshold, infinite words and circular words
+    in Section 10; and the counterexamples for q = 5 in Section 11.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -118,5 +121,57 @@ alignment:
     - source: "paper, Theorem 2, exponents greater than beta: q >= 3, beta >= 2; q = 2, beta >= 4"
       lean: "Check.exponent_plus_free"
       module: "Check"
+      status: proved
+    - source: "paper, Theorem 3 in the cases of Theorem 1"
+      lean: "Check.fixed_lists_eq"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Theorem 3, k-th powers, q >= 3 and k >= 3, or q = 2 and k >= 4"
+      lean: "Check.power_free_eq"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Theorem 3, exponents at least beta: q >= 3, beta > 2; q = 2, beta >= 4"
+      lean: "Check.exponent_free_eq"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Theorem 3, exponents greater than beta: q >= 3, beta >= 2; q = 2, beta >= 4"
+      lean: "Check.exponent_plus_free_eq"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Section 10, growth after a word with a new last letter"
+      lean: "Check.growth"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Section 10, growth from the empty word"
+      lean: "Check.growth_nil"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Theorem 5, last statement, for words of finite length"
+      lean: "Check.long_words"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 7, exponent 5/3, q = 3"
+      lean: "Check.five_thirds"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 7, exponent 8/5, q = 3"
+      lean: "Check.eight_fifths"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 7, exponent 8/5+, q = 3"
+      lean: "Check.eight_fifths_plus"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 7, exponent 3/2+, q = 3"
+      lean: "Check.three_halves_plus"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 7, exponent 3/2, q = 4"
+      lean: "Check.three_halves"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 7, exponent 7/5+, q = 4"
+      lean: "Check.seven_fifths_plus"
+      module: "CheckMore"
       status: proved
 acknowledgements: "Matthieu Rosenfeld, whose questions started this work, and the Lean and Mathlib communities."

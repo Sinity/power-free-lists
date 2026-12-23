@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{sinity-paper}
 \hypersetup{pdftitle={Power-free words from lists}}
-\field{COMBINATORICS ON WORDS}\version{Version 2}\paperdate{23 December 2026}
+\field{COMBINATORICS ON WORDS}\version{Version 3}\paperdate{23 December 2026}
 \shorttitle{Power-free words from lists}\footlinks{}
 \newcommand{\lam}{\lambda}\newcommand{\ee}{\varepsilon}
 \newcommand{\ceil}[1]{\lceil#1\rceil}\newcommand{\floor}[1]{\lfloor#1\rfloor}
@@ -28,7 +28,7 @@ $\beta$, $\beta^+$ with $\beta\ge4$, so all $k$-th powers, $k\ge4$ & $q=2$ & new
 
 \fig{1}{\offer{00}{0/x,1/o,2/o}\hspace{22mm}\offer{00}{1/o,2/o,3/o}}{One step for cubes and $q=3$, after \word{00}. Left: with the old letters \word0, \word1, \word2 the dashed branch ends in the cube \word{000}. Right: a new letter \word3 in its place goes on. A new letter helps at once, but it also hides part of the history. The proof shows that, in all cases of the theorem, the help is worth more.}
 
-Every case of the theorem is proved here by hand, except that the proof for $q=3$ and exponents between 2 and 3 has a computer check. The Lean proof needs no such check (end of Section~8). Below exponent 2 the statement fails for several classes (Section~11). Section~9 shows when only constant lists attain the minimum. Section~10 has consequences for growth rates, for random letters, for repetition thresholds and for circular words. Section~12 lists what is open.
+Every case of the theorem is proved here by hand, except that the proof for $q=3$ and exponents between 2 and 3 has a computer check. The Lean proof needs no such check (end of Section~8). Below exponent 2 the statement fails for several classes (Section~11). Section~9 shows that among lists fixed in advance only equal lists attain the minimum, in all cases of the theorem. Section~10 has consequences for growth rates, for random letters, for repetition thresholds and for circular words. Section~12 lists what is open.
 
 \subsection*{The idea of the proof}
 Read a word from left to right and remember only its end: the longest suffix with at most $q$ different letters. Then some powers go unnoticed, namely those that began earlier. This is the cost. There is also a gain. Compare a letter that is new to the remembered end with an old one in its place: after the new letter more good words are possible. If a power goes unnoticed, its first period has more than $q$ different letters, so a new letter was written inside it. We charge the power to this letter, and we show that the gain at each new letter is larger than all its charges.
@@ -246,7 +246,7 @@ Here $m\ge2$, and $m\ge3$ for $q=3$, since $\alpha<m$ and $\alpha\ge\mu\ge2$. Ro
 
 If an edge pays for some $w$, the index of the unit is not negative, because $n-|w|\ge0$ and the exponents above are nonnegative relative to it (in row 5 the smallest one is $m-1$; in Lemma~8, $\xi-2\ge4$). So (2) holds at every fresh edge, the fees add up to $\sum_{w\in\Omega}W_{n-|w|}$, and (3) proves Theorem~2 in the main range. \sq
 
-\textbf{Starting from a given word.} Both proofs, with Lemma~3 added only below a good word $u$ with at most $q$ letters, give: \emph{at least $F_k(u)$ good words of length $|u|+k$ begin with $u$, whatever is offered.} All fresh edges, so all payers, lie below $u$.
+\textbf{Starting from a given word.} Both proofs, with Lemma~3 added only below a good word $u$ with at most $q$ letters, give: \emph{at least $F_k(u)$ good words of length $|u|+k$ begin with $u$, whatever is offered.} A fresh edge ends in a word with more than $q$ different letters, so all fresh edges, and with them all payers, lie below $u$.
 
 \parttitle{7}{Lists of two letters}
 This section proves the last row of the main theorem. Let $q=2$ and $\beta\ge4$. Then $\mu\ge3$ and $\kappa\ge3$. For $\beta=4$ we use $\lam=\frac{25}{43}$. For all others $\kappa\ge4$, and we use $\lam=\frac8{15}$. Two things are missing for such short lists: a better growth rate, and a cheaper period 1. Lemma~9 supplies both.
@@ -429,18 +429,24 @@ The program makes 203\,023 such comparisons in between two and three minutes, an
 \parttitle{9}{When equality holds}
 For $n\le\kappa$ every word of length $n$ is good, and all lists give $q^n$. From $n=\kappa+1$ on, only constant lists attain the minimum among lists \emph{fixed in advance}. For adaptive lists this is false: for cubes, $q=3$ and $n=3$, offer always $\{\word0,\word1,\word2\}$, but $\{\word0,\word1,\word3\}$ after the first letter \word0. There are again 24 cube-free words.
 
-\stmt{THEOREM 3} Let $c$ and $q$ be as in Theorem~1 or in the main range of Theorem~2, and let $L_1,\dots,L_n$ be sets of $q$ letters, $n\ge\kappa+1$. If exactly $T_q(n)$ good words $w$ have $w_i\in L_i$ for all $i$, then $L_1=\dots=L_n$.
-\pf For squares this is \cite[Theorem 2]{1} for $q\ge4$ and \cite{2} for $q=3$. Let $\kappa\ge2$, and suppose that $s\ge2$ is the first position with $L_s\ne L_1$. Take $y\in L_1\setminus L_s$ and $x\in L_s\setminus L_1$. We choose a good word $u$ of length $s-1$ over $L_1$, replace its child $ux$ by $uy$, and choose new lists below $uy$. The new tree has at least $T_q(n)$ good leaves by these theorems. So it is enough that $uy$ gets \emph{fewer} good leaves than $ux$ had. Put $k=n-s$.
+\stmt{THEOREM 3} Let $c$ and $q$ be as in Theorem~1 or Theorem~2, and let $L_1,\dots,L_n$ be sets of $q$ letters, $n\ge\kappa+1$. If exactly $T_q(n)$ good words $w$ have $w_i\in L_i$ for all $i$, then $L_1=\dots=L_n$.
 
-\emph{Case $s-1\ge\kappa$: the new letter is kept and the old one is dead.} Let $u$ end in $y^\kappa$. Such a good $u$ exists: reverse it and use Lemma~2 for $h=y^\kappa$. There $e_1=1$, and $e_P\ge c(P)-\kappa+P\ge2P-1$ for $2\le P<\kappa$, so the factor is at least $1-A-\lam-\lam^3/(1-\lam^2)>0$. Then $uy$ ends in $y^{\kappa+1}$ and has no good leaf below it. Let $N_i$ be the number of good words $uxv$ with $|v|=i$ that follow the lists. In a power that ends in $v$, this $x$ is not matched, since $u$ has no $x$. So all $c(p)$ matched letters lie in $v$ and are determined by the letters before them, and $N_{i+1}\ge qN_i-\sum_pN_{i+1-c(p)}$. As in Lemma~1, $N_{i+1}\ge N_i/\lam$. So $N_k>0$.
+\vspace{4pt}\noindent For squares this is \cite[Theorem 2]{1} for $q\ge4$ and \cite{2} for $q=3$. Lean has checked all other cases.
 
-\emph{Case $s-1<\kappa$.} Put $i=s-1\ge1$ and $u=y^i$. Below $uy$ offer always the same $q$ letters, among them $y$. This gives $F_k(y^{i+1})$ good leaves. Below $ux$ there were at least $F_k(y^ix)$, by the remark that ends Section~6. We have $k=n-1-i\ge\kappa-i\ge1$, and show $F_k(y^i\,o)>F_k(y^{i+1})$ for a letter $o\neq y$. Use the proof of Lemma~4 with $S=y^i$, $r=0$. The loss is at most $\lam^\mu g\,W_{k-\kappa}$, and $0$ if $k<\kappa$. For the gain, $y^{i+1}y^{\kappa-i}$ is not good, so words that continue $y^io$ and begin with $o^{\kappa-i}$ are gained. If $k=\kappa-i$, this is one word, and the loss is $0$. If $k>\kappa-i$, there are at least $F_{k-\kappa+i-1}(h)$ with $h=y^io^{\kappa-i+1}y$. Its visible $P$ are at least $\kappa-i+2\ge3$ and have $d_P=1$, so $e_P\ge c(P)-1\ge P$. The gain is at least $(1-A-\tau(3))W_{k-\kappa+i-1}$, which is more than $\lam^\mu g\,W_{k-\kappa}$ by row~2. \sq
+\pf Let $D=L_1$, and suppose that $L_1=\dots=L_s=D\ne L_{s+1}$. Take $y\in D\setminus L_{s+1}$ and $x\in L_{s+1}\setminus D$, and put $k=n-s-1$. For a good word $u$ of length $s$ over $D$ let $N(ux)$ be the number of good words of length $n$ that begin with $ux$ and follow the lists. At $u$ offer $y$ in place of $x$, and below $uy$ always $D$. The new tree has at least $T_q(n)$ good leaves, so
+\begin{equation} N(ux)\le F_k(uy)\qquad\text{for every good $u$ of length $s$ over }D. \tag{$\dagger$} \end{equation}
+We find a $u$ for which ($\dagger$) is false.
 
-\vspace{4pt}
-So the idea of the proof of \cite[Theorem 2]{1} carries over when the lists first change after position $\kappa$. A first change at one of the positions $2,\dots,\kappa$ needs the second case, because there $uy$ is still good. For the last two rows of the main theorem, Sections~7 and~8, we have not proved that equality forces constant lists.
+\emph{Case $s\ge\kappa$.} Let $u$ end in $y^\kappa$. Then $uy$ is not good and $F_k(uy)=0$. We need such a $u$ with $N(ux)>0$.
+
+Let $q\ge3$. Condition (8) of Section~10 holds with $b=2$, since $c(p)\ge p+1$. So a good word whose last letter is new has good continuations of every length, whatever lists of $q$ letters follow. This gives $N(ux)>0$, as $u$ has no $x$. It also gives $u$: if $s>\kappa$, continue $y^\kappa z$ with $z\in D$, $z\ne y$, to a good word of length $s$ over $D$, and reverse it.
+
+Let $q=2$ and $D=\{y,z\}$. Take the tree that offers $D$ everywhere, except that it offers $\{x,y\}$ at $u$ and the lists $L_i$ below $ux$. It has $T_2(n)-F_k(uz)+N(ux)$ good leaves, so $N(ux)\ge F_k(uz)$. It remains to find a good word over $D$ of length $n$ with $y^\kappa$ in the places $s-\kappa+1,\dots,s$ and $z$ in the next. The Thue--Morse word is overlap-free and contains $yy$ arbitrarily far from its beginning. Replace one such $yy$ by the block $y^\kappa$, and take the right section of the result. \emph{It is good:} let it contain a power of period $p$. As $\beta\ge4$, this power has at least $4p$ letters. Let $j$ of them lie in the block. If $j\ge p$, the power consists of letters $y$ only and lies in the block, but $p+c(p)>\kappa$. If $j<p$ and the block is not inside the power, more than $3p$ consecutive letters of the power belong to the Thue--Morse word, which has no cube. If the block is inside, then $\kappa<p$, and on one side of it the power has more than $p$ letters. There the block is repeated at distance $p$, but the Thue--Morse word has no $yyy$.
+
+\emph{Case $1\le s<\kappa$.} Let $u=y^s$. Then $N(ux)\ge F_k(y^sz)$ for a letter $z\ne y$, by the remark at the end of Section~6, which holds in Sections~7 and~8 too. We have $k\ge\kappa-s\ge1$ and show $F_k(y^sz)>F_k(y^{s+1})$. If $k<\kappa$, every word that begins with $y^sz$ and has $k$ more letters is good: the last $\kappa$ letters of a power are matched. As $s<\kappa$ and $k<\kappa$, $z$ would be one of them, but $z$ does not occur before. But $y^{s+1}y^k$ is not good. If $k\ge\kappa$, Lemma~4 with $S=y^s$ and $r=0$ gives a positive difference; its factor is positive by row~2 and by the last row of Table~3. For $q=3$ and exponents between 2 and 3 we use Lemma~11 instead: here $\kappa=2$ and $s=1$, and $F_k(yy)<\frac13W_{k+1}$ as $a_{k+1}\le0.295$, so $F_k(yz)>\frac13W_{k+1}$. \sq
 
 \parttitle{10}{Four consequences}
-The proofs in this section are short and are not in Lean.
+The proofs in this section are short. Lean has checked the count that needs no comparison and the words of every finite length in the last part of Theorem~5. The rest is not in Lean: growth rates, random letters, the bounds on $RT_\ell(q)$, the infinite word, and circular words.
 
 \subsection*{Growth rates}
 Let $\alpha(q,\beta)=\lim_n T_q(n)^{1/n}$ be the growth rate of the $\beta$-free words over $q$ letters, where $\beta$ may carry a plus. Shur \cite{7} determined it numerically and asymptotically. By the main theorem his results hold for lists as well.
@@ -462,7 +468,7 @@ For comparison, Lemmas~1 and~11 give only the lower bounds $\frac52$ for $q=3$, 
 \subsection*{Random letters}
 \stmt{THEOREM 4} Let $c$ and $q$ be as in Theorem~1 or Theorem~2. Let $X_1,\dots,X_n$ be random letters from a finite alphabet such that, for every $i$ and every possible value of $X_1\cdots X_{i-1}$, no letter has conditional probability above $1/q$ of being $X_i$. Then
 \[ \Pr(X_1\cdots X_n\text{ is good})\ \ge\ \frac{T_q(n)}{q^n}. \]
-Independent uniform letters from one alphabet of $q$ letters give equality. If the $X_i$ are independent and $n\ge\kappa+1$, and $c,q$ are not among the cases of Sections~7 and~8, there is equality only in this case.
+Independent uniform letters from one alphabet of $q$ letters give equality. If the $X_i$ are independent and $n\ge\kappa+1$, there is equality only in this case.
 \pf The vectors $(p_a)$ with $0\le p_a\le1/q$ and $\sum_ap_a=1$ form a polytope. At a vertex at most one coordinate lies strictly between $0$ and $1/q$, and since the sum is $q\cdot\frac1q$, there is none. So every such law is a mixture of uniform laws on sets of $q$ letters. For every word $u$ of length less than $n$ draw a random set $S(u)$ of $q$ letters accordingly for the conditional law of the letter after $u$ (any set if $u$ has probability $0$), independently for all $u$. Then walk from the empty word, choosing each time a uniform letter from the set at the present word. This gives the law of $X_1\cdots X_n$. Once the sets are drawn, the word is a uniform path in a tree in which every vertex offers $q$ letters, and at least $T_q(n)$ of the $q^n$ paths are good. Average over the sets.
 
 If the letters are independent, one random set $S_i$ for each position is enough, with $S_1,\dots,S_n$ independent. Equality means that almost surely exactly $T_q(n)$ good words follow these sets. By Theorem~3 they are then all equal, and independent sets that are almost surely equal are constant. \sq
@@ -473,7 +479,7 @@ This is a natural reason to allow lists that depend on the past: the comparison 
 \subsection*{A count that needs no comparison}
 Lemma~1 uses only that the last $c(p)$ letters of a power are determined by the letters before them. We state it in general, also for exponents below 2. \emph{Let $c(p)\ge1$ for all $p$, and suppose that for some real $b\ge1$}
 \begin{equation} b+\sum_{p\ge1}b^{1-c(p)}\ \le\ q . \tag{8} \end{equation}
-\emph{Then, for all lists of $q$ letters, even adaptive ones, the number $N_k$ of good words of length $k$ satisfies $N_{k+1}\ge b\,N_k$.} Indeed, a good word followed by an offered letter that completes a power of period $p$ is determined by all but its last $c(p)$ letters. By induction $N_{k+1-c(p)}\le b^{1-c(p)}N_k$, so $N_{k+1}\ge qN_k-\sum_pN_{k+1-c(p)}\ge bN_k$. This is not new in substance: for one alphabet and the exponents $\frac{t+1}t$ and $\frac{t+1}t^+$ with an integer $t$ these are Lemmas~1 and~3 of Rosenfeld \cite{8}, and his proofs do not change for lists.
+\emph{Then, for all lists of $q$ letters, even adaptive ones, the number $N_k$ of good words of length $k$ satisfies $N_{k+1}\ge b\,N_k$. The same holds for the number of good continuations by $k$ letters of a word whose last letter occurs in it only once.} Indeed, a good word followed by an offered letter that completes a power of period $p$ is determined by all but its last $c(p)$ letters. By induction $N_{k+1-c(p)}\le b^{1-c(p)}N_k$, so $N_{k+1}\ge qN_k-\sum_pN_{k+1-c(p)}\ge bN_k$. After a given word with a new last letter $x$, this $x$ is not matched in a power, so all $c(p)$ matched letters come after it, and the proof is the same. Lean has checked both statements. This is not new in substance: for one alphabet and the exponents $\frac{t+1}t$ and $\frac{t+1}t^+$ with an integer $t$ these are Lemmas~1 and~3 of Rosenfeld \cite{8}, and his proofs do not change for lists.
 
 \subsection*{Repetition thresholds for lists}
 Let $RT_\ell(q)$ be the infimum of the exponents that can be avoided on all paths from any lists of size $q$. This is the list repetition threshold of Zhao and Zhu \cite{6}. They write that it is not known for any $q$. Bosek, Grytczuk, Nayar and Zaleski \cite{15} conjecture Dejean's bound for lists of size $q\ge5$ and state, without a proof, that it holds asymptotically, for lists of size $(1+o(1))q$. Their Theorem~3 has the list size $t+2\sqrt t$ of the last statement below, for a weaker property: no two among any $t$ consecutive intervals of equal length are coloured alike. The next theorem is a remark on Rosenfeld's Lemma~3; what we add are adaptive lists and the choice of $b$ for large $q$, which gives the error term.
@@ -538,7 +544,15 @@ $5/3$ & 5 & $n=14$ & 97167600 & $<$ & 97167840\\
 \tabcap{7}{Good words of length $n$ for the best adaptive lists found and for the constant list. Two programs without common code agree on every row: \lean{beyond.cc} (or \lean{beyondcap.cc}) and \lean{slow.cc}, which tests every factor of every word. For $q=5$ and $n\ge11$ the adversary was limited to 6 letters in all (7 for $4/3$); this can only raise the adaptive number, so the failures are real, but an earlier one with more letters is not excluded by these runs. For $5/3$, $q=5$, there is no failure up to $n=12$; $n=13$ was searched only with 6 letters.}
 \end{minipage}\par\vspace{4pt}
 
-\textbf{The smallest example.} Take $5/3$, $q=3$, $n=8$. After \word{01}, six letters are to come. The old letter \word0 has 3 good continuations, a new letter has 2, and \word1 has none. So the constant list gives $3+2=5$, and the list $\{\word1,\word2,\word3\}$ gives $2+2=4$. A new letter is \emph{worse} than an old one: Lemma~4 is false.
+\textbf{The lists for $q=3$ and $q=4$.} Name the letters $0,1,2,\dots$ in the order in which they first appear in the word. For $q=3$ always offer $0,1,2$, with one exception: after \word{01} offer $1,2,3$. This gives 24 words in all four classes. For $q=4$ always offer $0,1,2,3$, except
+\begin{center}\small\renewcommand{\arraystretch}{1.15}\begin{tabular}{@{}l@{\hspace{7mm}}l@{}}
+after \word{01231} and \word{0123142} & $1,2,3,4$\\
+after \word{012314}, \word{01231401} and \word{01231421} & $0,1,2,4$\\
+after \word{0123140} & $0,1,3,4$
+\end{tabular}\end{center}
+Lean has checked these six classes, with the numbers in the table. The rows for $q=5$ rest on the two programs.
+
+In the class $5/3$, $q=3$, six letters are to come after \word{01}. The old letter \word0 has 3 good continuations, a new letter has 2, and \word1 has none. So the constant list gives $3+2$, and the list $1,2,3$ gives $2+2$. A new letter is \emph{worse} than an old one: Lemma~4 is false.
 
 \textbf{Why the border is 2.} The first thing the proof uses is $c(p+1)>c(p)$. This holds for all $p$ exactly when $\alpha\ge1$, that is $\beta\ge2$: for $\alpha<1$ the numbers $c(1),\dots,c(p)$ cannot all differ once $\alpha p+1<p$. Lemma~4 needs it to make the loss, powers of period $a+i>r+1$, smaller than the gain, the power of period $r+1$. There is a second, structural effect.
 
@@ -593,6 +607,8 @@ We found no earlier comparison of arbitrary lists with constant lists for powers
 \item \lean{structure.py}: random words $S$ for $q=3,4,5$ and about 20 classes, among them exponents just below 3 and 4, where Lemma~7(b) occurs. For each word $h$ of Lemmas~4 to 7 it confirms that $h$ is good, that the word after $oSo$ or $Sy$ is not, and that $\sum\lam^{e_P}$ is at most the stated bound. It also takes random words $w\in\Omega$ and confirms both payers and the exponent in Lemma~8. Six runs of 90 seconds: about 48\,000 cases of Lemma~4, 18\,000 of Lemmas~5 to 7, 13\,000 first and 1\,900 second payers. No violation. The rarest case, $a=E$ for $q=3$ in Lemma~6, occurred 35 times.
 \item \lean{numeric.py}: exact values $F_k$ for all $S$ up to length 4 or 5, $q=3$ with $k\le9$ and $q=4$ with $k\le7$: Lemma~2, Lemma~4, and the strict inequality in the second case of Theorem~3.
 \item \lean{slow.cc}: all rows of Table~7.
+\item \lean{ties.cc}, for Theorem~3: all sequences of lists for $q=3$, eight classes from $2^+$ to 3, $n\le6$, at most 5 letters; and for $q=2$, five classes from 4 to $5^+$, $n\le9$, at most 4 letters. For $n\ge\kappa+1$ no lists that are not all equal attain the minimum.
+\item \lean{stretch.py}: 1100 sections of the Thue--Morse word with a stretched $yy$, and 187 cases of the strict inequality for $q=2$.
 \item \lean{short_lists.py}, for Section~7: the growth conditions and Table~3 with exact fractions; and for 1074 pairs of an exponent and a word $S$ that the gap word is good, that the word it replaces is not, and that the visible periods cost at most the stated bound.
 \item \lean{three_letters.cc}, for Section~8: Lemma~11 for $k\le13$, the condition $e\ge0$ after Lemma~14, and all comparisons summarized in Table~4. This program is part of the written proof, but not of the one in Lean.
 \end{itemize}
@@ -600,14 +616,26 @@ A separate AI review read the proof for the main range and found no gap. Its own
 
 For Section~8 an AI reviewer read earlier write-ups of the proof for both kinds of sequences and found several small points, which are corrected here, and two wrong constants in a table that this version does not use. It wrote its own programs, which use exact fractions and other gap words in some cases. (The first of them ran in floating point before the reviewer saw the author's program, and in fractions after that. For the second kind the reviewer had seen the author's results, but not the program.) They confirm all 128 sequences, with least differences between gap and fee of $0.0317$ for the first kind and $0.0111$ for the second. It also compared exact minima over adaptive lists with $T_3(n)$ for 15 exponents between 2 and 3 up to $n=12$ and found them equal, and it tested the bounds of the present \lean{three_letters.cc} in about 156\,000 comparisons with exact counts. It then read Section~8 in its present form and \lean{three_letters.cc}, and found no error in the mathematics. All these reviews are by AI. They are tests and readings, not a formal proof.
 
-\textbf{Lean.} The Lean project and the programs above are at \href{https://github.com/Sinity/power-free-lists}{github.com/Sinity/power-free-lists}. The proofs use only the standard axioms. \lean{Challenge.lean} has the eleven statements without proofs, and the project page records the results of independent checkers. The project proves Theorem~1 also below a given word and for lists fixed in advance. In the first version of this paper only Theorem~1 and some cases of Theorem~2 were in Lean.
+\textbf{Lean.} The Lean project and the programs above are at \href{https://github.com/Sinity/power-free-lists}{github.com/Sinity/power-free-lists}. The proofs use only the standard axioms. \lean{Check.lean} has eleven statements for Theorems~1 and~2. \lean{Challenge.lean} repeats all statements without proofs. The project proves Theorem~1 also below a given word and for lists fixed in advance.
+
+New in this version are 13 statements in \lean{CheckMore.lean}:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \lean{fixed_lists_eq}, \lean{power_free_eq}, \lean{exponent_free_eq}, \lean{exponent_plus_free_eq}: Theorem~3 with ``if and only if'', for $c$ and $q$ as in Theorem~1 and $n\ge\kappa+1$; for $k$-th powers with $q\ge3$, $k\ge3$ or $q=2$, $k\ge4$, and $n\ge k$; for $\beta$ with $q\ge3$, $\beta>2$ or $q=2$, $\beta\ge4$, and $n\ge\beta$; for $\beta^+$ with $q\ge3$, $\beta\ge2$ or $q=2$, $\beta\ge4$, and $n>\beta$.
+\item \lean{growth}, \lean{growth_nil}: the count from (8), after a word whose last letter is new and from the empty word. \lean{long_words}: for integers $t\ge1$ and $q\ge t+2\sqrt t$, words of every length without exponents above $1+\frac1t$.
+\item \lean{five_thirds}, \lean{eight_fifths}, \lean{eight_fifths_plus}, \lean{three_halves_plus} ($q=3$, $n=8$: 24 and 30), \lean{three_halves}, \lean{seven_fifths_plus} ($q=4$, $n=9$: 192 and 216).
+\end{itemize}
+The README of the project says which independent checkers have accepted which statements.
 \begin{center}\small\renewcommand{\arraystretch}{1.15}\begin{tabular}{@{}l@{\hspace{8mm}}l@{}}
 \toprule
 \textsf{\textbf{Statement}} & \textsf{\textbf{Status}}\\
 \midrule
 Theorems 1 and 2 & Lean\\
-Theorems 3 to 6 and Lemma 15 & hand proof\\
-Table 7 & two programs\\
+Theorem 3 above exponent 2 & Lean\\
+Growth from (8); last part of Theorem 5 for finite words & Lean\\
+Growth rates, Theorems 4 and 6, Lemma 15 & written proof\\
+The rest of Theorem 5, with the infinite word & written proof\\
+Table 7, $q=3$ and $q=4$ & Lean\\
+Table 7, $q=5$ & two programs\\
 \bottomrule
 \end{tabular}\end{center}
 \textbf{Provenance.} Sinity selected and directed this research project. Claude agents found the argument for the main range, reviewed it and wrote this paper. The idea for two letters, with its first constants, came from a run of Gemini 4 Neon (Google). Claude agents worked out the proof from its scripts and checked it. No human mathematical review is claimed.
