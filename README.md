@@ -1,6 +1,6 @@
 # Power-free words from lists
 
-[Paper (PDF)](paper/power-free-lists.pdf) · [Statements and definitions with proofs: `Check.lean`](Check.lean) · [Statements only: `Challenge.lean`](Challenge.lean)
+[Paper (PDF)](paper/power-free-lists.pdf) · [Statements and definitions with proofs: `Check.lean`](Check.lean) · [Statements only: `Challenge.lean`](Challenge.lean) · [Hexagon 2612.06314](https://hexagonmath.org/2612.06314) · [Diderot](https://projectdiderot.com/papers/dcb4589a-f282-429e-89c5-989ea96a2453)
 
 A word is *cube-free* if no block stands three times in a row: `0010011` is cube-free, `01000` is not. Suppose that at every step someone offers a list of *q* letters, which may depend on everything written so far, and the next letter must come from the list. Which lists leave the fewest cube-free words?
 
@@ -39,10 +39,11 @@ The proof is in [`PowerFree/`](PowerFree/), about 3,600 lines; [`PowerFree.lean`
 ```sh
 lake exe cache get
 lake build                                 # prints the axiom report from Check.lean
+export PATH="$(lean --print-prefix)/bin:$PATH"   # Comparator needs nanoda_bin from the Lean toolchain
 lake comparator --config comparator.json   # Challenge.lean against Check.lean
 ```
 
-Comparator needs `nanoda_bin` on the `PATH`; the Lean toolchain has it in its `bin` directory. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
+We ran the build and Comparator on a fresh clone of this repository. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
 
 ## Scripts
 

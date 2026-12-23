@@ -7,8 +7,13 @@ project:
     joined to it by edges with distinct letters. Then at least as many
     root-to-leaf paths spell words without k-th powers as there are such words
     of length n over q letters, for all k >= 3 and q >= 3. The same holds for
-    overlap-free words and q >= 4, for words without powers of exponent beta
-    in certain ranges of beta, and for a general kind of forbidden repetition.
+    overlap-free words and q >= 4. It holds for words in which no factor has
+    exponent at least beta, if q >= 4 and 2 < beta < 26/9, or if q = 3 and
+    3 < beta < 31/8; and for words in which no factor has exponent greater
+    than beta, if q >= 4 and 2 <= beta < 26/9, or if q = 3 and
+    3 <= beta < 31/8. It also holds for a more general kind of forbidden
+    repetition, given by the numbers of matches c(p) at distance p, under
+    growth conditions on c and if N does not divide c(N) for large N. Two of the statements start from a given word.
     Offering the same q letters at every vertex gives equality. The proof
     compares each vertex with the constant tree through its last q different
     letters, and pays for the powers this comparison misses with fees on edges
@@ -28,11 +33,12 @@ sources:
     authors: ["Sinity"]
     type: paper
     relationship: formalizes
-    note: "The paper of this project, in paper/. Its Theorem 1, and its Theorem 2 for k-th powers with k >= 3 and q >= 3, are formalized here."
+    id: "https://hexagonmath.org/2612.06314"
+    note: "The paper of this project, also in paper/. Its Theorem 1, and its Theorem 2 for k-th powers with k >= 3 and q >= 3, are formalized here."
   - title: "Square-free words from large lists"
     authors: ["Sinity"]
     type: paper
-    relationship: background
+    relationship: adapts
     id: "https://hexagonmath.org/2612.06026"
     note: "Squares, q >= 5; source of the method."
 status:
@@ -78,12 +84,48 @@ alignment:
       lean: "Check.match_sequences_three"
       module: "Check"
       status: proved
-    - source: "paper, Theorem 2, k-th powers"
+    - source: "paper, Theorem 1 after a given word (Section 14)"
+      lean: "Check.below"
+      module: "Check"
+      status: proved
+    - source: "paper, Theorem 1 for one list at each position (a special case)"
+      lean: "Check.fixed_lists"
+      module: "Check"
+      status: proved
+    - source: "paper, before Theorem 1: the constant list gives equality"
+      lean: "Check.constant"
+      module: "Check"
+      status: proved
+    - source: "paper, Theorem 2, k-th powers, q >= 3"
       lean: "Check.power_free"
       module: "Check"
       status: proved
-    - source: "paper, after Theorem 1, overlaps"
+    - source: "paper, Theorem 2, cubes, q >= 3"
+      lean: "Check.cube_free"
+      module: "Check"
+      status: proved
+    - source: "paper, Theorem 2, k-th powers after a given word (Section 14)"
+      lean: "Check.power_free_below"
+      module: "Check"
+      status: proved
+    - source: "paper, after Theorem 1, overlaps, q >= 4"
       lean: "Check.overlap_free"
+      module: "Check"
+      status: proved
+    - source: "paper, after Theorem 1, exponents at least beta, q >= 4"
+      lean: "Check.exponent_large"
+      module: "Check"
+      status: proved
+    - source: "paper, after Theorem 1, exponents greater than beta, q >= 4"
+      lean: "Check.exponent_plus_large"
+      module: "Check"
+      status: proved
+    - source: "paper, after Theorem 1, exponents at least beta, q = 3"
+      lean: "Check.exponent_three"
+      module: "Check"
+      status: proved
+    - source: "paper, after Theorem 1, exponents greater than beta, q = 3"
+      lean: "Check.exponent_plus_three"
       module: "Check"
       status: proved
 acknowledgements: "Matthieu Rosenfeld, whose questions started this work, and the Lean and Mathlib communities."
