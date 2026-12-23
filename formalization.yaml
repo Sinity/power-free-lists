@@ -27,9 +27,15 @@ project:
     set, again from that length on. Further statements give a lower bound for
     growth; infinite words without exponents above 1 + 1/t if q >= t + 2
     sqrt(t), and with all exponents smaller than 1 + 1/(sqrt(q) - 1)^2 if q >=
-    2; the same growth rate for lists as for one alphabet; and, for one list at
-    each place of a circle, a fixed share of words that are good on the
-    circle. For eleven pairs of q = 3, 4 or 5 and a forbidden exponent below 2
+    2; and the same growth rate for lists as for one alphabet. The last
+    statements are about words around a circle, with one list for each place.
+    For q >= 5 the number of words from the lists that are square-free on the
+    circle is at least 0.32 times the number of words from the same lists that
+    are square-free on the line. For words that avoid exponents of at least
+    beta, or greater than beta, the number of good words from the lists on the
+    circle is at least 0.7 times (q >= 4) or 0.52 times (q >= 3 and beta >= 3)
+    the number of good words on the line over one alphabet of q letters; for
+    q >= 4 this needs beta > 2, or beta >= 2 in the second case. For eleven pairs of q = 3, 4 or 5 and a forbidden exponent below 2
     there are counterexamples. The proof compares each vertex with the constant tree
     through its last q different letters, and pays for the powers this
     comparison misses with fees on edges that write a new letter.
