@@ -1,8 +1,8 @@
 # Power-free words from lists
 
-[Paper (PDF)](paper/power-free-lists.pdf) · [Statements and definitions with proofs: `Check.lean`](Check.lean) · [Statements only: `Challenge.lean`](Challenge.lean) · [Hexagon 2612.06314](https://hexagonmath.org/2612.06314) · [Diderot](https://projectdiderot.com/papers/8aa677f3-23ad-43c6-a677-c3ae2935dc65)
+[Paper (PDF)](paper/power-free-lists.pdf) · [Statements and definitions with proofs: `Check.lean`](Check.lean) · [Statements only: `Challenge.lean`](Challenge.lean) · [Hexagon 2612.06314](https://hexagonmath.org/2612.06314) · [Diderot](https://projectdiderot.com/papers/3f2b1170-5499-48db-b44b-83daf517c2d4)
 
-Diderot has version 4 of the paper, Hexagon version 3, until version 5 appears there.
+Diderot has version 5 of the paper, Hexagon version 3 until version 5 appears there.
 
 A word is *cube-free* if no block stands three times in a row: `0010011` is cube-free, `01000` is not. Suppose that at every step someone offers a list of *q* letters, which may depend on everything written so far, and the next letter must come from the list. Which lists leave the fewest cube-free words?
 
@@ -75,7 +75,7 @@ export PATH="$(lean --print-prefix)/bin:$PATH"   # Comparator needs nanoda_bin f
 lake comparator --config comparator.json   # Challenge.lean against the proofs
 ```
 
-We built version 5 in an empty build directory, on our own machine. Only the three standard axioms occur. Comparator, NanoDa and con-ron have not yet run on version 5; they accepted all 24 theorems that `comparator.json` listed in version 4. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
+We built version 5 in an empty build directory, on our own machine. Only the three standard axioms occur. Comparator, NanoDa and con-ron accepted all 24 theorems that `comparator.json` listed in version 4; they were not run on version 5. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
 
 ## Scripts
 
