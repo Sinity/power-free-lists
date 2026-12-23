@@ -55,7 +55,7 @@ export PATH="$(lean --print-prefix)/bin:$PATH"   # Comparator needs nanoda_bin f
 lake comparator --config comparator.json   # Challenge.lean against the proofs
 ```
 
-We built version 3 from a fresh clone. Two independent proof checkers, NanoDa and con-ron, have accepted all 24 statements and their proofs, exported from that build. Comparator has not been run on this version yet. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
+We built version 3 from a fresh clone. Three further checks accepted all 24 statements of `Check.lean` and `CheckMore.lean`. Comparator compared the statements with `Challenge.lean` and checked the proofs with Lean's own kernel. The independent checkers NanoDa and con-ron checked the exported proofs. Only the three standard axioms occur. All of this ran on our own machine. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
 
 ## Scripts
 
