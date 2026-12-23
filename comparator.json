@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Check",
+  "theorem_names": [
+    "Check.match_sequences",
+    "Check.match_sequences_three",
+    "Check.below",
+    "Check.fixed_lists",
+    "Check.constant",
+    "Check.power_free",
+    "Check.cube_free",
+    "Check.power_free_below",
+    "Check.overlap_free",
+    "Check.exponent_large",
+    "Check.exponent_plus_large",
+    "Check.exponent_three",
+    "Check.exponent_plus_three"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,11 @@
+/.lake/
+/paper/*.aux
+/paper/*.log
+/paper/*.out
+__pycache__/
+
+# compiled programs
+/three_letters
+/slow
+/beyond
+/beyondcap

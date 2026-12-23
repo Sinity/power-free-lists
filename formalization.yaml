@@ -1,0 +1,89 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Power-free words from lists"
+  description: >-
+    Let every vertex at depth less than n of a rooted tree have q children,
+    joined to it by edges with distinct letters. Then at least as many
+    root-to-leaf paths spell words without k-th powers as there are such words
+    of length n over q letters, for all k >= 3 and q >= 3. The same holds for
+    overlap-free words and q >= 4, for words without powers of exponent beta
+    in certain ranges of beta, and for a general kind of forbidden repetition.
+    Offering the same q letters at every vertex gives equality. The proof
+    compares each vertex with the constant tree through its last q different
+    letters, and pays for the powers this comparison misses with fees on edges
+    that write a new letter.
+  authors: ["Sinity"]
+  responsible_maintainers: ["Sinity"]
+  license: "Apache-2.0"
+related_formalizations:
+  - id: "https://github.com/Sinity/square-free-large-lists"
+    relationship: adapts
+    note: "The case of squares, q >= 5. The files in LargeLists/ are copied from it; the method of fees is the same."
+classification:
+  arxiv: ["math.CO", "cs.FL", "cs.DM"]
+  msc2020: ["68R15", "05A16", "68V15"]
+sources:
+  - title: "Power-free words from lists"
+    authors: ["Sinity"]
+    type: paper
+    relationship: formalizes
+    note: "The paper of this project, in paper/. Its Theorem 1, and its Theorem 2 for k-th powers with k >= 3 and q >= 3, are formalized here."
+  - title: "Square-free words from large lists"
+    authors: ["Sinity"]
+    type: paper
+    relationship: background
+    id: "https://hexagonmath.org/2612.06026"
+    note: "Squares, q >= 5; source of the method."
+status:
+  scope: >-
+    The thirteen theorems in comparator.json. Not covered: Theorem 2 for the
+    exponents just below an integer that Theorem 1 leaves out, the step from
+    Theorem 1 to exponents above 26/9 (q >= 4) or 31/8 (q = 3), the cases of
+    Sections 7 and 8 (q = 2, and q = 3 with exponents between 2 and 3), the theorem on
+    equality for lists fixed in advance, the consequences in Section 10 and the
+    counterexamples in Section 11.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["Anthropic Claude Opus 5.6", "Google Gemini 4 Neon"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude Opus 5.6 agents found the argument for the main range, reviewed
+        it, wrote the Lean proof, the programs and the paper. The idea for two
+        letters (Section 7, not in Lean) came from a run of Gemini 4 Neon.
+      prompting_notes: "Extend the comparison of lists for square-free words to higher powers, and formalize the proof."
+  spend_usd: "Subscription usage, cost not separately measured."
+fidelity:
+  divergences: >-
+    Trees are given by a function from prefixes to finite sets of letters;
+    vertices at depth less than n must offer exactly q letters. Paths are
+    lists. The Lean proof has the steps of the written proof. For k-th powers
+    its second payer takes the same words, with a simpler bound on the fees.
+review:
+  status: agent-reviewed
+  reviewers: ["Anthropic Claude agents"]
+  notes: "No human mathematical review is claimed."
+alignment:
+  namespace: "Check"
+  statements:
+    - source: "paper, Theorem 1, q >= 4"
+      lean: "Check.match_sequences"
+      module: "Check"
+      status: proved
+    - source: "paper, Theorem 1, q = 3"
+      lean: "Check.match_sequences_three"
+      module: "Check"
+      status: proved
+    - source: "paper, Theorem 2, k-th powers"
+      lean: "Check.power_free"
+      module: "Check"
+      status: proved
+    - source: "paper, after Theorem 1, overlaps"
+      lean: "Check.overlap_free"
+      module: "Check"
+      status: proved
+acknowledgements: "Matthieu Rosenfeld, whose questions started this work, and the Lean and Mathlib communities."

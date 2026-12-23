@@ -1,0 +1,640 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{sinity-paper}
+\hypersetup{pdftitle={Power-free words from lists}}
+\field{COMBINATORICS ON WORDS}\version{Version 1}\paperdate{23 December 2026}
+\shorttitle{Power-free words from lists}\footlinks{}
+\newcommand{\lam}{\lambda}\newcommand{\ee}{\varepsilon}
+\newcommand{\ceil}[1]{\lceil#1\rceil}\newcommand{\floor}[1]{\lfloor#1\rfloor}
+\begin{document}
+\papertitle{Power-free words\\from lists}{The table on this page says which cases Lean has checked. No human mathematical review.}
+A word is \emph{cube-free} if no block stands three times in a row: \word{0010011} is cube-free, \word{01\textcolor{clay}{000}} is not.
+Suppose that letters are offered in lists: at every step someone names $q$ letters, and the next letter must be one of them. The lists may depend on everything written so far. Which lists leave the fewest cube-free words?
+
+If the letters \word0, \word1, \word2 are offered every time, 24 of the 27 words of length 3 are cube-free. We show that no other lists of three letters leave fewer than 24, and that the same is true for every length and for every list size $q\ge3$: the list that never changes is the worst. The same holds for every exponent above 2, so also for overlaps and for all higher powers, and from fourth powers on already for lists of two letters.
+
+To say this for all powers, let a word have \emph{period} $p$ if equal letters stand at distance $p$ throughout. Its \emph{exponent} is its length divided by a period. So \word{0101} has period 2 and exponent 2, and \word{01010} has exponent $\frac52$.
+For real $\beta\ge2$, a word is $\beta$-\emph{free} if no block in it has exponent $\ge\beta$, and $\beta^+$-free if none has exponent $>\beta$. So $2$, $2^+$ and $3$ mean square-free, overlap-free and cube-free. We say that \emph{constant lists are minimal} for a class of words if, for every length $n$, no lists of $q$ letters leave fewer words of the class than the same $q$ letters offered every time.
+
+\thmbox{MAIN THEOREM}{For lists of $q\ge3$ letters constant lists are minimal for every exponent above 2, that is, for $2^+$ and all $\beta,\beta^+$ with $\beta>2$. For $q=2$ they are minimal for all $\beta,\beta^+$ with $\beta\ge4$.
+\begin{center}\small\renewcommand{\arraystretch}{1.2}\begin{tabular}{@{}l@{\hspace{4mm}}l@{\hspace{4mm}}l@{}}
+\toprule
+\textsf{\textbf{Forbidden exponents}} & \textsf{\textbf{List size}} & \textsf{\textbf{Status}}\\
+\midrule
+squares ($\beta=2$) & $q=3$ and $q\ge5$ & known \cite{1,2}, Lean\\
+$\beta$, $\beta^+$ with $\beta\ge3$, so all $k$-th powers, $k\ge3$ & $q\ge3$ & new; Lean for $k$-th powers$^\dagger$\\
+$2^+$, and $\beta$, $\beta^+$ with $2<\beta<3$ & $q\ge4$ & new; Lean for $\beta<\frac{26}9$ $^\dagger$\\
+$2^+$, and $\beta$, $\beta^+$ with $2<\beta<3$ & $q=3$ & new; proof with a computer check\\
+$\beta$, $\beta^+$ with $\beta\ge4$, so all $k$-th powers, $k\ge4$ & $q=2$ & new; hand proof\\
+\bottomrule
+\end{tabular}\end{center}}
+
+\fig{1}{\offer{00}{0/x,1/o,2/o}\hspace{22mm}\offer{00}{1/o,2/o,3/o}}{One step for cubes and $q=3$, after \word{00}. Left: with the old letters \word0, \word1, \word2 the dashed branch ends in the cube \word{000}. Right: a new letter \word3 in its place goes on. A new letter helps at once, but it also hides part of the history. The proof shows that, in all cases of the theorem, the help is worth more.}
+
+$^\dagger$\,Also in Lean: $3<\beta<\frac{31}8$ and $3\le\beta<\frac{31}8$ for $\beta^+$, with $q=3$. The remaining exponents of the rows marked $\dagger$ are proved by hand or follow by hand from Theorem~1, which is in Lean. Section~14 has the details. Below exponent 2 the statement fails for several classes (Section~11). Section~9 shows when only constant lists attain the minimum. Section~10 has consequences for growth rates, for random letters, for repetition thresholds and for circular words. Section~12 lists what is open.
+
+\subsection*{The idea of the proof}
+Read a word from left to right and remember only its end: the longest suffix with at most $q$ different letters. Then some powers go unnoticed, namely those that began earlier. This is the cost. There is also a gain. Compare a letter that is new to the remembered end with an old one in its place: after the new letter more good words are possible. If a power goes unnoticed, its first period has more than $q$ different letters, so a new letter was written inside it. We charge the power to this letter, and we show that the gain at each new letter is larger than all its charges.
+
+This is the method of \cite{1} for squares. Two things are different above exponent 2. A letter may be repeated, which gives a new family of words to compare and makes the lemma on dead words in \cite{1} unnecessary. And all constants are better, so smaller lists are reached.
+
+\subsection*{Match sequences}
+It is convenient to forget the exponent. A word has $d$ \emph{matches at distance $p$} at its end if each of its last $d$ letters equals the letter $p$ places before it. Let $c(1),c(2),\dots$ be positive integers. We \emph{forbid} $c(p)$ matches at distance $p$, for every $p$, at the end of any prefix. Words that avoid this are called \emph{good}. With $\alpha=\beta-1$,
+\[ c(p)=\ceil{\alpha p}\ \text{ gives the $\beta$-free words,}\qquad c(p)=\floor{\alpha p}+1\ \text{ gives the $\beta^+$-free words.} \]
+For cubes $c(p)=2p$: a word ends in a cube of period $p$ exactly if its last $2p$ letters equal the letters $p$ places before them. For overlaps $c(p)=p+1$.
+
+Let $T_q(n)$ be the number of good words of length $n$ over $q$ letters. In these terms constant lists are minimal if the following holds for all $n$: in every rooted tree of depth $n$ in which each vertex at depth less than $n$ has $q$ children, joined to it by edges with distinct letters, at least $T_q(n)$ root-to-leaf paths spell good words. The constant list gives equality. More than $q$ children do no harm.
+
+\thmbox{THEOREM 1}{Let $c(1)\ge2$, and let either $q\ge4$ and $c(p+1)\ge c(p)+1$ for all $p$, or $q=3$ and $c(p+1)\ge c(p)+2$ for all $p$. If
+\begin{equation} N\text{ does not divide }c(N)\quad\text{for any }N\ge c(q-1)+q-1, \tag{$*$} \end{equation}
+then constant lists are minimal.}
+
+For exponents, ($*$) fails only at the integers $\beta\ge3$ and just below them (Section~5). So Theorem~1 covers $2^+$ and all $\beta,\beta^+$ with $2<\beta<\frac{26}9$ for $q\ge4$, and $3^+$ and all $\beta,\beta^+$ with $3<\beta<\frac{31}8$ for $q=3$. Cubes need a second idea.
+
+\emph{Theorem~2} is the main theorem above. We call its cases with $q\ge4$, and with $q=3$ and $\beta\ge3$, the \emph{main range}. There Theorem~1 gives it except where ($*$) fails. Sections~1 to 4 prove Theorem~1, Sections~5 and 6 add what cubes need, Section~7 proves the last row of the table, and Section~8 the row above it.
+
+\parttitle{1}{Lower bounds}
+Let $\kappa=c(1)\ge2$, and let $\mu\ge1$ be an integer with
+\begin{equation} c(p+1)\ge c(p)+\mu,\qquad\text{so}\quad c(p)\ge\kappa+\mu(p-1)\ge p+1 . \tag{1} \end{equation}
+For exponents $\mu=\floor\alpha$. A \emph{power} of period $p$ is a word of length $p+c(p)$ whose last $c(p)$ letters are matched at distance $p$. A word is good exactly when it contains no power. By (1), \emph{every letter of a power of period $p$ has an equal letter at distance $p$ inside the power}. In particular, if it contains a letter $o$, then $p$ is a distance between two $o$'s. We use this constantly.
+
+We use these constants:
+\begin{center}\small\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{}}
+case & bounds & $\lam$ & $\rho=q\lam^{\mu+1}$ & $g=\frac1{(1-\lam^\mu)(1-\rho)}$\\ \hline
+$q\ge4$ & $\kappa\ge2,\ \mu\ge1$ & $1/(q-\frac25)\le\frac5{18}$ & $\le\frac{25}{81}$ & $\le\frac{729}{364}$\\
+$q=3$ & $\kappa\ge2,\ \mu\ge2$ & $\frac25$ & $\le\frac{24}{125}$ & $\le\frac{3125}{2121}$\\
+\end{tabular}\end{center}
+Also $A=\lam^{\kappa+\mu}g$, which is at most $0.0430$ and $0.0378$, and $\tau(e)=\sum_{i\ge e}\lam^i=\lam^e/(1-\lam)$. Every fee below grows, and every gap shrinks, when $\lam$ or $q\lam$ grow or $\kappa,\mu$ (and later $m$) shrink. As $\lam$ and $q\lam$ decrease with $q$, it is enough to check the inequalities at $q=4,\kappa=2,\mu=1$ and at $q=3,\kappa=\mu=2$; later the worst values of $m$ are 2 and 3. The script \lean{constants.py} does this with exact fractions.
+
+\subsection*{Growth and words after a given history}
+For a word $s$ with at most $q$ letters let $F_k(s)$ be the number of $v$ of length $k$, over $q$ letters containing those of $s$, with $sv$ good. Let $W_k=F_k(a)$ for one letter $a$, and $W_k=0$ for $k<0$. For nonempty $s$ and a suffix $s'$ of $s$, $F_k(s)\le F_k(s')\le W_k$.
+
+\stmt{LEMMA 1}$W_{k-i}\le\lam^iW_k$ for $0\le i\le k$, and $W_r\le q^r$.
+\pf Extend the $W_k$ words by any of $q$ letters. A result that ends in a power of period $p$ is determined by all but its last $c(p)$ letters. So $W_{k+1}\ge qW_k-\sum_{p\ge1}W_{k+1-c(p)}$. If $W_m\le b^{-(k-m)}W_k$ for $m\le k$, the sum is at most $b^{1-\kappa}/(1-b^{-\mu})\,W_k$. For $b=1/\lam$ this is at most $(q-b)W_k$: for $q\ge4$ it is at most $\frac1{b-1}\le\frac5{13}<\frac25$, and for $q=3$ it is $\frac{10}{21}<\frac12$. \sq
+
+\vspace{4pt}
+For a good word $h$ and $1\le P<|h|$ let $d_P$ be the number of matches at distance $P$ at the end of $h$. Call $P$ \emph{visible} if $d_P\ge1$, and let $e_P=c(P)-d_P$. A nonempty word all of whose proper prefixes are good is good exactly when all $e_P\ge1$.
+
+\stmt{LEMMA 2 (LOWER BOUND)} For every good nonempty $h$ with at most $q$ letters, $\ F_k(h)\ge\bigl(1-A-\sum_{P\text{ visible}}\lam^{e_P}\bigr)W_k$.
+\pf Let $\ell$ be the last letter of $h$. Among the $W_k$ words $v$ with $\ell v$ good, count those for which $hv$ contains a power. Take one, of period $P$. It starts before $\ell$ and ends in $v$.
+
+\emph{$\ell$ lies among its first $P$ letters.} Then these are $sm$, with $s$ a suffix of $h$, $a=|s|\ge2$, and $v$ begins with $m$ and $c(P)$ further letters, which are determined. There are at most $W_{|m|}$ words $m$, so at most $\sum_{a\ge2,i\ge0}W_iW_{k-i-c(a+i)}$ words $v$. As $c(a+i)\ge\kappa+\mu+\mu(a-2)+\mu i$, this is at most $\lam^{\kappa+\mu}\sum_{a,i}\lam^{\mu(a-2)}\rho^iW_k=A\,W_k$.
+
+\emph{Otherwise} $\ell$ is matched at distance $P$, so $P$ is visible, and all letters of the power in $v$ are matched. At most $d_P$ matches lie in $h$, so the first $e_P$ letters of $v$ are determined by $P$. There are at most $W_{k-e_P}\le\lam^{e_P}W_k$ such $v$. \sq
+
+\vspace{4pt}
+A power with many blocks may reach $h$ in its second, third or a later block. All these cases are one visible period, counted once. What remains is to list the visible periods of each word $h$ that we use, and there are only a few kinds.
+
+\parttitle{2}{Fees}
+For a word $u$ let $S_m(u)$ be its longest suffix with at most $m$ different letters. A vertex $u$ with $k$ letters to come has potential $H_k(u)=F_k(S_q(u))$. The edge $u\to uz$ is \emph{fresh} if $S_q(u)$ has $q$ letters and $z$ is not among them. Then we put $S=S_{q-1}(u)$, $L=|S|$, and let $o$ be the letter before $S$. So $S_q(u)=\cdots oS$, $o\notin S$, and $H_j(uz)=F_j(So)$ by renaming.
+
+For example, let $q=3$ and $u=\word{01221}$. Then $S_3(u)=u$, and the letter \word3 is fresh. Here $S=\word{1221}$, $L=4$ and $o=\word0$. After \word3 we remember only \word{12213}, which has as many continuations as $So=\word{12210}$.
+
+\stmt{LEMMA 3 (ONE VERTEX)} Let $u$ be good with $j+1$ letters to come. Let each fresh edge $u\to uz$ carry a fee $f(uz)\ge0$, which is $0$ if $uz$ is not good, with
+\begin{equation} F_j(S_q(u)y)+f(uz)\le F_j(So)\quad\text{for all letters $y$ of $S_q(u)$}, \tag{2} \end{equation}
+and let $f=0$ on other edges. Then $H_{j+1}(u)\le\sum_c(H_j(uc)-f(uc))$.
+\pf As in \cite[Lemma 2]{1}: $H_{j+1}(u)=\sum_yF_j(S_q(u)y)$ over $q$ letters containing those of $S_q(u)$. Match the offered letters with these, common letters with themselves. If $S_q(u)$ has $q$ letters, use (2). If not, $S_q(u)=u$, and the only new case is a letter $y$ of $u$ replaced by a letter $c$ outside $u$. Then $F_j(uy)\le F_j(uc)$ by Lemma~4, as $u$ has at most $q-1$ letters. \sq
+
+\vspace{4pt}
+Let $\Omega$ be the set of vertices $w$ that contain a power, while the parent of $w$ and $S_q(w)$ are good. Adding Lemma~3 over all good vertices gives
+\begin{equation} T_q(n)\le\#\{\text{good leaves}\}+\sum_{w\in\Omega}W_{n-|w|}-\sum_{v\text{ good}}f(v). \tag{3} \end{equation}
+We must distribute the costs $W_{n-|w|}$ over fresh edges above $w$ so that (2) holds. Where the fee is $0$, (2) follows from Lemma~4 and $F_j(oSo)\le F_j(So)$, since $S_q(u)y$ ends in $Sy$, or in $oSo$ if $y=o$. A payer of $w$ will always be a proper prefix of $w$, so it is good.
+
+\subsection*{The first payer}
+Let $w\in\Omega$ end in a power of period $P$, and let $X$ be the first $P$ letters of its last $P+c(P)$. Then $X$ has more than $q$ letters, or else the power lies in $S_q(w)$. When the $(q+1)$-st different letter of $X$ is written, it is fresh. Let $z$ be the \emph{last} fresh letter in $X$, and write $X=BzY$, $w=uzY\cdots$. With $S,o,L$ taken at $u$, the word $B$ has at least $q$ letters, so it ends in $oS$. Put
+\[ r=|Y|,\qquad \delta=|B|-L-1\ge0,\qquad P=L+2+\delta+r . \]
+\fig{2}{\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\fill[paper] (0,0) rectangle (1.5,.55);\fill[sea] (1.5,0) rectangle (2.1,.55);\fill[jade!30] (2.1,0) rectangle (4.7,.55);\fill[clay] (4.7,0) rectangle (5.3,.55);\fill[sea] (5.3,0) rectangle (6.7,.55);
+\draw[muted,line width=.5pt] (0,0) rectangle (11.2,.55);
+\foreach \x in {1.5,2.1,4.7,5.3,6.7}{\draw[muted,line width=.5pt] (\x,0)--(\x,.55);}
+\node at (.75,.275) {$\delta$ letters};\node at (1.8,.275) {$o$};\node at (3.4,.275) {$S$};\node[text=white] at (5,.275) {$z$};\node at (6,.275) {$Y$};\node at (8.95,.275) {$c(P)$ letters, all matched};
+\draw[decorate,decoration={brace,amplitude=4pt}] (0,.68)--(4.7,.68) node[midway,above=4pt] {$B$};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0,-.13)--(6.7,-.13) node[midway,below=4pt] {$X$, of length $P$};
+\end{tikzpicture}}{The power at the end of $w$, and the edge that pays for it. The letter $z$ is the last fresh letter in the first period~$X$.}
+
+No letter of $Y$ is fresh, so $Y$ uses letters of $Sz$ only. After $uz$ the word $w$ has $r+c(P)$ letters. If $j$ letters are to come after $uz$, then $n-|w|=j-r-c(L+2+\delta+r)$. For a fixed edge, $(r,\delta,Y)$ determines $w$, because $B$ is a suffix of $u$. There are at most $W_r\le q^r$ words $Y$. If the edge pays for all these $w$, the fee is at most
+\begin{equation} \sum_{r,\delta\ge0}q^r\,W_{j-r-c(L+1)-\mu(1+\delta+r)}\le\lam^\mu g\;W_{j-c(L+1)} . \tag{4} \end{equation}
+
+\parttitle{3}{Gaps}
+From here on $S$ is a good word with at most $q-1$ letters, $o\notin S$, $L=|S|$. For a word $x$, $x^\infty$ is its periodic repetition. First note that \emph{$So$ is good}, since a power in $So$ containing $o$ would need two $o$'s.
+
+\stmt{LEMMA 4 (A LETTER OF $S$)} Let $y\in S$, and let $r$ letters follow the last $y$ in $S$. Then $F_k(Sy)\le F_k(So)$, and for $k\ge c(r+1)$
+\[ F_k(So)-F_k(Sy)\ \ge\ \bigl(1-A-\tau(3)-\lam^\mu g\bigr)W_{k-c(r+1)} . \]
+\pf Write $S=ByR$, $|R|=r$, and let $\sigma$ exchange $o$ and $y$.
+
+\emph{Loss.} Let $Syv$ be good and let $So\,\sigma(v)$ contain a power, of period $P$. It does not lie in $Ro\,\sigma(v)=\sigma(Ryv)$ or in $So$. So it starts at or before the last $y$ of $S$ and goes beyond the new $o$. This $o$ is among its first $P$ letters, since $S$ has no $o$. These letters are $s\,o\,m$ with $a=|so|\ge r+2$, and $\sigma(v)$ is determined by $a$, $m$ and its letters after the power. As $c(a+i)\ge c(r+1)+\mu(a-r-1+i)$, there are at most
+$\sum_{a\ge r+2,\,i\ge0}W_iW_{k-i-c(a+i)}\le\lam^\mu g\,W_{k-c(r+1)}$ such $v$, and none if $k<c(r+1)$.
+
+\emph{Gain.} Let $p$ be the first $c(r+1)-1$ letters of $(Ry)^\infty$. Then $Syp$ ends with $c(r+1)$ matches at distance $r+1$, so it is not good. Hence words that begin with $\sigma(p)$ and continue $So$ are not images $\sigma(v)$ of words counted in $F_k(Sy)$. There are at least $F_{k-c(r+1)}(h)$ of them, where $h=So\,\sigma(p)\,y$.
+
+\emph{$h$ is good, and its visible periods cost at most $\tau(3)$.} In $So\,\sigma(p)$ consecutive $o$'s have distance $r+1$, and $\sigma(p)$ has no $y$. A power without $o$ lies in $S$ or in a copy of $R$. At distance $r+1$ the first $o$ would need the last $y$ of $S$ as its partner, so there are at most $|\sigma(p)|=c(r+1)-1$ matches after it. For a larger multiple $P$ of $r+1$, $c(P)>|\sigma(p)|$, so the first $o$ would be matched, with a letter of $S$; impossible. So $So\,\sigma(p)$ is good.
+The last $y$ of $h$ has its partners in $By$, so a visible $P$ is at least $|\sigma(p)|+r+2=c(r+1)+r+1$. As $\kappa\ge2$, $|\sigma(p)|\ge\kappa+\mu r-1\ge r+1$, so $\sigma(p)$ contains an $o$, with at most $r$ letters after it. Its partner would lie in $S$, so $d_P\le r+1$, and
+\[ e_P\ \ge\ \kappa+\mu(P-1)-r-1\ \ge\ (\kappa+P-1)-r-1\ \ge\ 3 , \]
+where the last step uses $P\ge\kappa+\mu r+r+1$. The bound grows with $P$, so the sum is at most $\tau(3)$. Lemma~2 gives the claim. The constant is positive (Table~1, row~2; in Section~7, the last row of Table~3; for $q=3$ and exponents below 3 the finite check of Section~8 replaces this estimate). \sq
+
+\subsection*{The letter $o$ comes back}
+Let $\Delta_k=F_k(So)-F_k(oSo)$. Since $oS$ has $o$'s at distance $L+1$,
+\begin{equation} \text{if }oSo\,p\text{ is not good, then}\quad \Delta_k\ge F_{k-|p|}(So\,p), \tag{5} \end{equation}
+and we may add this over different $p$ of the same length. Let $M=c(L+1)$. We call $S$ \emph{aligned} if $M$ is a multiple $m(L+1)$ of $L+1$. Suppose that $S$ has $q-1$ letters, and write $S=D\,b\,S'$, where $S'$ is the longest suffix with $q-2$ letters. So $b\notin S'$ and $|S'|\ge q-2\ge1$. We call $S$ \emph{long} if it is aligned and $|D|\ge c(|S'|+1)-1$. Put
+\[ V_1=\lam+\frac{\lam^3}{1-\lam^2}+\tau(q),\qquad V_2=\lam+\tau(4)\le V_1 . \]
+If $S$ is long, put $a=|S'|+1\ge q-1$. Then $L+1=|D|+1+a\ge c(a)+a\ge c(q-1)+q-1$, and $L+1$ divides $c(L+1)$. So \emph{under ($*$) no $S$ is long}.
+
+\stmt{LEMMA 5 (THE DIRECT GAP)} Let $k\ge M$.
+\entry{a}{If $S$ is not aligned, then $\Delta_k\ge(1-A-V_2)W_{k-M}$.}
+\entry{b}{If $S$ is aligned and not long, then $\Delta_k\ge(1-A-V_1)W_{k-M}$.}
+\pf Let $p$ be the first $M-1$ letters of $(So)^\infty$. Then $oSo\,p$ ends with $M$ matches at distance $L+1$. The word $So\,p$ is good, by the argument of Lemma~4: powers without $o$ lie in $S$; at distance $L+1$ there are at most $M-1$ matches; at larger multiples of $L+1$ the first $o$ would be matched. We append one letter $a$ that is not the next letter of $(So)^\infty$, put $h=So\,pa$, and use (5) with $pa$, of length $M$. It remains to show that every $e_P\ge1$ and to bound the sum. Note that $L+1$ is not visible in $h$. Write $h=(So)^{t+1}S_1a$ with $S_1$ a prefix of $S$ and $i=|S_1|$. Here $t\ge1$, because $M-1\ge L+1$.
+
+\textbf{(a)} Not aligned means $i<L$, so the next letter is in $S$. Take $a=o$. Its partners are at distance $P=i+1+\theta(L+1)$, $0\le\theta\le t$. The $o$ before $S_1$ stands $i+1\le L$ places before the last $o$, so its partner is in a copy of $S$. So $d_P\le i+1$. For $\theta=0$ this gives $e_P\ge c(i+1)-(i+1)\ge1$. For $\theta\ge1$ it gives $e_P\ge\kappa+\mu(P-1)-i-1\ge\kappa-1+\theta(L+1)\ge q+1\ge4$, with different bounds for different $\theta$. The sum is at most $V_2$.
+
+\textbf{(b)} Now $S_1=S$ and the next letter is $o$. Take $a=b$. Its partners are the letters $b$ in the parts $Db$ of the copies of $S$.
+\emph{In the last copy} $P=|S'|+1+i'$ with $i'\ge0$. If $d_P\ge L+2-P$, the $o$ before this copy would be the partner of a letter of $Sb$. So $d_P\le L+1-P$ and $e_P\ge c(P)+P-L-1$. For $i'=0$ this is $c(|S'|+1)-|D|-1\ge1$, since $S$ is not long. It grows by at least $\mu+1\ge2$ with $i'$. These periods cost at most $\lam+\lam^3+\lam^5+\cdots$.
+\emph{In an earlier copy} $P\ge|S'|+L+2$. If $d_P\ge L+2$, the $o$ before the last copy would have a partner in $S$. So $d_P\le L+1$ and $e_P\ge\kappa+\mu(P-1)-L-1\ge\kappa+|S'|\ge q$, growing with $P$. These cost at most $\tau(q)$. \sq
+
+\parttitle{4}{Proof of Theorem 1}
+Let ($*$) hold. The first payer pays for every $w\in\Omega$. We check (2) at a fresh edge $u\to uz$ that pays something, with $j$ letters to come. Put $\varphi=\lam^\mu g$. By (4) the fee is at most $\varphi\,W_{j-c(L+1)}$, and $j\ge c(L+1)$.
+
+\emph{Letters $y\in S$.} The gap is that of Lemma~4. As $r+1\le L$ there, $c(L+1)\ge c(r+1)+\mu$, and the fee is at most $\lam^\mu\varphi\,W_{j-c(r+1)}$. Row~2.
+
+\emph{The letter $y=o$.} The gap is at least $\Delta_j$. No $S$ is long, so Lemma~5 gives $\Delta_j\ge(1-A-V_1)W_{j-c(L+1)}$. Row~1.
+\begin{center}\small\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}r@{\hspace{5mm}}l@{\hspace{6mm}}l@{\hspace{8mm}}l@{\hspace{8mm}}l@{}}
+ & \textcolor{jade}{\sffamily\bfseries fee $<$ gap} & \textcolor{jade}{\sffamily\bfseries unit} & $q\ge4$ & $q=3$\\ \hline
+1 & $\varphi<1-A-V_1$ & $W_{j-c(L+1)}$ & $0.5564<0.6478$ & $0.2358<0.3794$\\
+2 & $\lam^\mu\varphi<1-A-\tau(3)-\varphi$ & $W_{j-c(r+1)}$ & $0.1546<0.3710$ & $0.0378<0.6198$\\
+\end{tabular}\end{center}
+\tabcap{1}{The comparisons for Theorem~1. In all tables fees are rounded up and gaps down.}
+
+So (2) holds at every fresh edge. The fees add up to $\sum_{w\in\Omega}W_{n-|w|}$, and (3) proves Theorem~1. \sq
+
+\vspace{4pt}
+For overlaps, no $S$ is even aligned, since $c(L+1)=L+2$. There only part (a) of Lemma~5 is needed.
+
+\parttitle{5}{Long words}
+From now on $c$ comes from an exponent: $\beta>2$ for $q\ge4$ (including $2^+$), $\beta\ge3$ for $q=3$.
+
+\textbf{When does ($*$) fail?} For overlaps $c(N)=N+1$, so ($*$) holds. In general, for exponents ($*$) fails only if
+\[ m-\frac1{(m+1)(q-1)}\le\alpha\le m\qquad\text{for an integer }m\ge2 , \]
+with $\alpha<m$ for $\beta^+$; that is, at integer exponents $\beta\ge3$ and just below them.
+
+\stmt{MULTIPLES} Let $c$ come from an exponent, and let $c(N)=mN$. Then $m-\frac1N<\alpha\le m$ for $\beta$, $m-\frac1N\le\alpha<m$ for $\beta^+$, and $c(p)=mp$ for $p\le N$. If also $N\ge c(q-1)+q-1$, then $N\ge(m+1)(q-1)$, which gives this range.
+\pf The first claim is the definition of $c(N)$. For $p\le N$ it gives $mp-1<\alpha p\le mp$ or $mp-1\le\alpha p<mp$, so $c(p)=mp$. Take $p=q-1$. Finally $m\ge2$, since $c(N)>N$. \sq
+
+\vspace{4pt}
+
+\textbf{Long words.} If $S$ is long, Lemma~5 gives nothing. For cubes such words exist: for $q=3$, $S=\word{aabaabaa}$ has $S'=\word{aa}$, $|D|=5=c(3)-1$ and $c(9)=18$. The next lemma still gives a direct gap in one situation.
+
+\stmt{LEMMA 6 (ONE LAST NEW LETTER)} Let $S=T\,z\,E$ have $q-1$ letters, $z\notin T$ and $|E|\le1$. Then $\Delta_k\ge(1-A-V_2)W_{k-M}$ for $k\ge M$.
+\pf If $S$ is not aligned, use Lemma~5(a). Otherwise use the notation of its proof: $S_1=S$, and $h=So\,pa$ with a letter $a\ne o$. \emph{Suppose that $S$ has a letter $a\ne z$ with $a\notin E$}; then $a\in T$. Its partners lie in the parts $T$ of copies of $S$, so $P\ge|E|+2$. We claim $d_P\le|E|+1$. Otherwise the last $zE$ is matched too. Its partners are the $|E|+1$ letters before the partner of $a$. If these lie in $T$, then so does the partner of $z$, but $z\notin T$. If not, they include the $o$ before that $T$, but $o$ is not in $zE$. (Nothing stands before the first copy of $S$, and a match cannot extend there.) So
+$e_P\ge\kappa+\mu(P-1)-|E|-1\ge\kappa+(P-|E|-2)$, and the sum is at most $\tau(2)\le\lam\le V_2$.
+
+\emph{If there is no such letter}, then $q=3$ (as $S$ has $q-1$ letters), so $\mu\ge2$, and $E=e\ne z$; here $E$ is not empty, because $S$ has two letters. Take $a=e$, so $h$ ends in $z\,e\,e$. For $P=1$ we have $d_P=1$ and $e_P=\kappa-1\ge1$. If the partner of the last $e$ is the $E$ of an earlier copy, it is preceded by $z$ and the last $e$ by $e$, so $d_P=1$. If it is in $T$, then $P\ge3$, and $d_P\le2$, because a partner of the last $z$ would be in $T$ or an $o$. In both cases $P\ge3$ and $e_P\ge2+2(P-1)-2\ge4$. The sum is at most $\lam+\tau(4)=V_2$. \sq
+
+\vspace{4pt}
+For other long words we use periods $L+2$ and $L+3$.
+
+\stmt{LEMMA 7 (LONG WORDS)} Let $S$ be long, with $c(L+1)=m(L+1)$. Then $m\ge2$, $c(p)=mp$ for $p\le L+1$, and $L+1\ge(m+1)(q-1)\ge6$. Also $c(L+2)$ is $m(L+2)$ or $m(L+2)-1$.
+\entry{a}{If $c(L+2)=m(L+2)$, then $\Delta_k\ge(1-A-V_2)\,W_{k-c(L+2)}$ for $k\ge c(L+2)$.}
+\entry{b}{If $c(L+2)=m(L+2)-1$, then $\mu=m-1$, $\kappa=m$, $c(L+3)=m(L+3)-1$, and $\Delta_k\ge(q-1)(1-A-V_2)\,W_{k-m(L+3)}$ for $k\ge m(L+3)$. Also $c(p)\ge mp-1$ for $p\le2L+2$.}
+\pf \emph{Values of $c$.} The statement on multiples above, with $N=L+1$, gives the range of $\alpha$, $c(p)=mp$ for $p\le L+1$, and $m\ge2$. In both cases
+\[ mp-\Bigl\lceil\tfrac p{L+1}\Bigr\rceil+1\ \le\ c(p)\ \le\ mp . \]
+So $c(p)\ge mp-1$ for $p\le2L+2$, which gives the two values of $c(L+2)$. As $S$ is long, $L+1\ge c(q-1)+q-1=(m+1)(q-1)$ (Section~3), and this is at least $3\cdot3$ for $q\ge4$ and $3\cdot2$ for $q=3$. In case (b) $\alpha<m$, so $\mu=m-1$ and $\kappa=c(1)=m$, and $c(p+1)\le c(p)+m$. So $m(L+3)-1\le c(L+3)\le c(L+2)+m=m(L+3)-1$.
+
+\textbf{(a)} Take $p=(oSo)^m$, of length $c(L+2)$. In $oSo\,p$ all letters of $p$ are matched at distance $L+2$. Let $h=So\,p=(Soo)^mSo$.
+
+\emph{$h$ is good.} A power without $o$ lies in $S$. Otherwise its period $P$ is a distance of two $o$'s: $1$, $L+1$, $L+2$ or more. $P=1$ needs $ooo$, as $c(1)\ge2$. For $P=L+1$ consider the two $o$'s of a factor $oSo$. The letter before it is $o$ (or missing), while the last letter of $S$ is not, and the letter after it is $o$ (or missing), while the first letter of $S$ is not. So the power lies in $oSo$, but it has at least $2(L+1)$ letters. For $P=L+2$ the first letter of $p$ has no partner, so there are at most $c(L+2)-1$ matches. For $P>L+2$, $c(P)>|p|$, so the $o$ before $p$, at place $L+1$ of $h$, would have a partner $P$ places earlier. There is none.
+
+\emph{Visible periods.} The last letters are $\ell o$ with $\ell\in S$. $P=L+2$ has $e_P=1$. The other partners of the last $o$ are at $P=L+1+\theta(L+2)$, $\theta\ge0$, which are preceded by an $o\ne\ell$, so $d_P=1$ and $e_P\ge c(P)-1\ge P\ge4$; and at $P=\theta(L+2)$, $\theta\ge2$, where $d_P\le|p|$ and $e_P\ge c(P)-c(L+2)\ge P-L-2\ge4$. The bounds are $L+1+\theta(L+2)$ and $(\theta-1)(L+2)$, all different. The sum is at most $V_2$. Use (5).
+
+\textbf{(b)} For each letter $x$ of $S$ take $p_x=(xoSo)^m$, of length $m(L+3)$. In $oSo\,p_x=(oSox)(oSox)\cdots$ all letters of $p_x$ but the first are matched at distance $L+3$, and these are $c(L+3)$. Let $h=So\,p_x$. The $q-1$ words $p_x$ begin differently.
+
+\emph{$h$ is good.} A power without $o$ lies in $S$ or is one letter. The distances between $o$'s are $2$, $L+1$, $L+3$ or more. For $P=2$ the power contains an $oxo$. Its neighbours are letters of $S$, and the letters next to those are not $o$ (as $L\ge2$). So the part around it with period 2 has at most five letters, but $2+c(2)=2+2m\ge6$. For $P=L+1$ it contains an $oSo$. The next letters on both sides are $x$; they may be matched, if $S$ begins or ends with $x$. Beyond them stand $o$'s, whose partners would be in $S$. So the part has at most $L+4<2(L+1)$ letters. For $P=L+3$ the first two letters of $p_x$ have no partners, so there are at most $c(L+3)-1$ matches. For $P>L+3$, $c(P)\ge|p_x|$, so the first letter of $p_x$, at place $L+2$, would have a partner $P$ places earlier. There is none.
+
+\emph{Visible periods.} $P=L+3$ has $e_P=1$. At $P=L+1+\theta(L+3)$, $\theta\ge0$, the partner of the last $o$ is preceded by $ox$; the $o$ would match the last letter but one of $S$. So $d_P\le2$ and $e_P\ge P-1\ge4$. At $P=\theta(L+3)$, $\theta\ge2$, $d_P\le|h|-P=c(L+3)+L+2-P$, and $e_P\ge c(P)-d_P\ge2P-2L-5\ge4$. The bounds $L+\theta(L+3)$ and $2(\theta-1)(L+3)+1$ are all different, because $L\ne1$. The sum is at most $V_2$. Use (5) and add over $x$. \sq
+
+\parttitle{6}{The second payer}
+For long $S$ the shortest powers are too expensive for the first payer. Let $w\in\Omega$, with first payer $u\to uz$ and $S,L,P,r,\delta$ as in Section~2. Call $w$ \emph{short} if $S$ is long and $r+\delta\le1$. For a short $w$ let $t$ be the first letter after the first $X$ that is not in $Sz$. It exists, because the letter number $\delta+1$ of $X$ is $o$. Let $Z$ be the letters between $X$ and $t$, and $i=|Z|\le\delta$. The second payer is the edge from $v=uzYZ$ to $vt$. It lies above $w$, as $i+1\le\delta+1<c(P)$.
+
+\stmt{LEMMA 8} The edge $v\to vt$ is fresh. The word $S_{q-1}(v)$ is $TzE$ with $z\notin T$, $E=YZ$, $|E|=r+i\le1$. If $j$ letters are to come after $vt$ and $L''=|S_{q-1}(v)|$, then
+\[ n-|w|\ \le\ j-c(L''+1)-\bigl(\xi+\mu(\delta-i)-i-1\bigr),\qquad \xi=\mu\,m\,(q-1), \]
+where $c(L+1)=m(L+1)$. At a fixed edge $v\to vt$, all short $w$ that it pays for cost together at most $(\lam^{\xi-1}+\lam^{\xi-2})\,W_{j-c(L''+1)}$, with $\xi=6$ for $q\ge4$ and $\xi=8$ for $q=3$.
+\pf $YZ$ uses letters of $Sz$, so $S_q(v)=SzYZ$, and $t$ is fresh. $zE$ has at most two letters, and $2\le q-1$, so it is a suffix of $S_{q-1}(v)$. What precedes it there is a suffix of $S$. The word $bS'zE$ has $q$ letters, so $L''\le|S'|+1+r+i$. After $t$ there remain $c(P)-i-1$ letters of $w$. Now
+\[ P-(L''+1)\ \ge\ L+\delta-i-|S'|\ =\ |D|+1+\delta-i,\qquad |D|+1\ge c(|S'|+1)=m(|S'|+1)\ge m(q-1) , \]
+by Lemma~7. By (1), $c(P)-c(L''+1)\ge\xi+\mu(\delta-i)$, and the inequality follows.
+Since $z$ is the last fresh letter of $v$, the edge determines $E$. Then $(r,\delta,i)$ determines $w$. If $E$ is empty, the triples are $(0,0,0)$ and $(0,1,0)$, with exponents at least $\xi-1$ and $\xi-1+\mu$. If $|E|=1$, they are $(1,0,0)$ and $(0,1,1)$, with exponents at least $\xi-1$ and $\xi-2$. Finally $\mu m(q-1)\ge1\cdot2\cdot3$ for $q\ge4$ and $\ge2\cdot2\cdot2$ for $q=3$. \sq
+
+\subsection*{Proof of Theorem 2 in the main range}
+The second payer pays for every short $w$. The first payer pays for every other $w\in\Omega$. We check (2) as in Section~4, now with $\psi=\lam^{\xi-1}+\lam^{\xi-2}$ for the least value of $\xi$. By (4) and Lemma~8, applied with $v=u$ and $t=z$, the fee is at most $(\varphi+\psi)W_{j-c(L+1)}$, and $\varphi\,W_{j-c(L+1)}$ if the edge is not a second payer.
+
+\emph{Letters $y\in S$.} The fee is at most $\lam^\mu(\varphi+\psi)W_{j-c(r+1)}$. Row~6.
+
+\emph{The letter $y=o$.} The gap is at least $\Delta_j$.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item The edge is not a second payer and $S$ is not long: Lemma~5 and row~1.
+\item The edge is a second payer. Then $S=Tz'E$ as in Lemma~8, and Lemma~6 applies, whether $S$ is long or not. Row~3.
+\item It is not a second payer and $S$ is long. It pays only for words with $r+\delta\ge2$, so $P\ge L+4$. In case (a) of Lemma~7, $c(P)\ge c(L+2)+\mu(\delta+r)$, and the fee is at most
+\[ \sum_{r+\delta\ge2}q^r\lam^{r+\mu(r+\delta)}\,W_{j-c(L+2)}=(g-1-\lam^\mu-\rho)\,W_{j-c(L+2)} . \]
+Row~4. In case (b) put $\nu=r+\delta-1\ge1$, so that $P=L+3+\nu$. For $\nu\le4\le L-1$ we have $c(P)\ge mP-1=m(L+3)-1+m\nu$, and each further step adds at least $\mu$. With $\eta(\nu)=m\nu$ for $\nu\le4$ and $\eta(\nu)=4m+\mu(\nu-4)$ for $\nu>4$, the fee is at most
+\[ \sum_{\nu\ge1}\ \sum_{r=0}^{\nu+1}q^r\lam^{r-1+\eta(\nu)}\;W_{j-m(L+3)} . \]
+Here $m\ge2$, and $m\ge3$ for $q=3$, since $\alpha<m$ and $\alpha\ge\mu\ge2$. Row~5.
+\end{itemize}
+\begin{center}\small\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}r@{\hspace{5mm}}l@{\hspace{6mm}}l@{\hspace{8mm}}l@{\hspace{8mm}}l@{}}
+ & \textcolor{jade}{\sffamily\bfseries fee $<$ gap} & \textcolor{jade}{\sffamily\bfseries unit} & $q\ge4$ & $q=3$\\ \hline
+3 & $\varphi+\psi<1-A-V_2$ & $W_{j-c(L+1)}$ & $0.5640<0.6710$ & $0.2415<0.5196$\\
+4 & $g-1-\lam^\mu-\rho<1-A-V_2$ & $W_{j-c(L+2)}$ & $0.4164<0.6710$ & $0.1214<0.5196$\\
+5 & double sum $<(q-1)(1-A-V_2)$ & $W_{j-m(L+3)}$ & $1.0424<2.0131$ & $0.6429<1.0392$\\
+6 & $\lam^\mu(\varphi+\psi)<1-A-\tau(3)-\varphi$ & $W_{j-c(r+1)}$ & $0.1567<0.3710$ & $0.0387<0.6198$\\
+\end{tabular}\end{center}
+\tabcap{2}{The additional comparisons for Theorem~2, at the worst values of the parameters.}
+
+If an edge pays for some $w$, the index of the unit is not negative, because $n-|w|\ge0$ and the exponents above are nonnegative relative to it (in row 5 the smallest one is $m-1$; in Lemma~8, $\xi-2\ge4$). So (2) holds at every fresh edge, the fees add up to $\sum_{w\in\Omega}W_{n-|w|}$, and (3) proves Theorem~2 in the main range. \sq
+
+\textbf{Starting from a given word.} Both proofs, with Lemma~3 added only below a good word $u$ with at most $q$ letters, give: \emph{at least $F_k(u)$ good words of length $|u|+k$ begin with $u$, whatever is offered.} All fresh edges, so all payers, lie below $u$.
+
+\parttitle{7}{Lists of two letters}
+This section proves the last row of the main theorem by hand; Lean has not checked it. Let $q=2$ and $\beta\ge4$. Then $\mu\ge3$ and $\kappa\ge3$. For $\beta=4$ we use $\lam=\frac{25}{43}$. For all others $\kappa\ge4$, and we use $\lam=\frac8{15}$. Two things are missing for such short lists: a better growth rate, and a cheaper period 1. Lemma~9 supplies both.
+
+Everything in Sections~1 to 5 that does not mention constants, and does not ask for a second letter in $S$, holds as it stands.
+
+\stmt{LEMMA 9 (PERIOD ONE)}\par
+\entry{a}{For $k\ge\kappa$, $\ W_{k+1}\ge qW_k-(q-1)W_{k-\kappa}-\sum_{p\ge2}W_{k+1-c(p)}$.}
+\entry{b}{Let $h$ be as in Lemma~2, with $e_1=1$. Then in Lemma~2 the period 1 may be counted with $\frac1q$ in place of $\lam$.}
+\pf (a) In the proof of Lemma~1 consider a result that ends in $x^{\kappa+1}$. Before this run stands a letter different from $x$, since the word was good without its last letter and has at least $\kappa+2$ letters. Without its last $\kappa$ letters it is a good word that ends in two different letters. There are at most $(q-1)W_{k-\kappa}$ of these.
+
+(b) Let $\ell$ be the last letter of $h$. The lost words $v$ begin with $\ell$, so there are at most $F_{k-1}(\ell\ell)$ of them. By Lemma~4, $F_{k-1}(\ell\ell)\le F_{k-1}(\ell x)$ for $x\ne\ell$. The sum over all $q$ letters $x$ is $W_k$. \sq
+
+\subsection*{Growth}
+For $k\le\kappa-2$ we have $W_{k+1}=qW_k$, and $W_\kappa=q^\kappa-1$, so $W_\kappa/W_{\kappa-1}=q-q^{1-\kappa}$. This is $\frac74$ for $\beta=4$ and at least $\frac{15}8$ for $\kappa\ge4$; in both cases it is at least $1/\lam$. By Lemma~9(a) and induction, $W_{k-i}\le\lam^iW_k$ holds if
+\[ \frac1\lam+\lam^\kappa+\frac{\lam^{\kappa+2}}{1-\lam^3}\le2 . \]
+The left side is less than $1.9993$ for $\beta=4$ and less than $1.9831$ for the other $\beta$.
+
+\subsection*{The gap}
+Now $S=a^L$ with $1\le L\le\kappa$, and $o$ is the other letter. Lemma~4 holds without change; it concerns only $y=a$ and $r=0$. For $y=o$, unless $S$ is long, we append the following letter to the word $So\,p$ of Lemma~5.
+
+\emph{$S$ is not aligned.} Append $o$, as in Lemma~5(a). For $\beta=4$ this case does not occur, since $c(p)=3p$ and every $S$ is aligned; so here $\kappa\ge4$. For $\theta=0$ there is one period, with $e_P\ge c(i+1)-(i+1)\ge3$. For $\theta\ge1$, $e_P\ge\kappa+3(P-1)-(i+1)\ge3+3\theta(L+1)\ge3+6\theta$. The sum is at most $\lam^3+\lam^9/(1-\lam^6)$.
+
+\emph{$S$ is aligned and $L<\kappa$.} Let $c(L+1)=m(L+1)$. Then $c(p)=mp$ for $p\le L+1$, so $m=\kappa$. There is no letter $b\ne o$ other than $a$ itself, but $a$ may follow once more, since $L+1\le\kappa$. So we append $a$:
+\[ h=(a^L\,o)^m\,a^{L+1}. \]
+The last $a$ is matched at distance $P=1$, with $e_1=\kappa-L$, which costs at most $\frac12$ by Lemma~9(b), and at most $\lam^2$ if $L\le\kappa-2$. For $2\le P\le L$ we have $d_P=L+1-P$ and $e_P=(m+1)P-(L+1)$. The distance $L+1$ is not visible. For $P\ge L+2$ the partner lies in an earlier run of $L$ letters $a$, so $d_P\le L$ and $e_P\ge(m-1)(L+1)+1+3(P-L-1)$. All $e_P\ge1$, so $h$ is good. The visible periods cost at most
+\[ \lam^2+\frac{\lam^8}{1-\lam^3},\qquad \frac12+\lam^5+\frac{\lam^{10}}{1-\lam^3},\qquad \frac12+\frac{\lam^6}{1-\lam^5}+\frac{\lam^{10}}{1-\lam^3} \]
+for $\beta=4$, $L=1$; for $\beta=4$, $L=2$; and for $m\ge4$, where $e_P\ge(m+1)P-m\ge m+2$ in the middle range.
+
+\emph{$S$ is aligned and $L=\kappa$.} This is what \emph{long} means for $q=2$, and it occurs only if $\kappa+1$ divides $c(\kappa+1)$. Lemma~7 and its proof hold, with $L=\kappa=m\ge3$; in (b) the only letter is $x=a$, and $m\ge4$ because $\alpha\ge3$. We need the visible periods more exactly. One has $e_P=1$. In (a) the others are $P=L+1+\theta(L+2)$, $\theta\ge0$, with $e_P\ge c(P)-1\ge3P-1\ge11+15\theta$, and $P=\theta(L+2)$, $\theta\ge2$, with $e_P\ge c(P)-c(L+2)\ge15(\theta-1)$. The bounds in (b) are larger. So the sum is at most
+\[ V_3=\lam+\frac{\lam^{11}+\lam^{15}}{1-\lam^{15}} . \]
+
+\subsection*{The second payer}
+Let $w\in\Omega$ with first payer $u\to uz$, and let $S=a^\kappa$ be long. Call $w$ short if $r+\delta\le1$ in case (a) of Lemma~7, and if $r+\delta\le2$ in case (b). Define $t$, $Z$, $i\le\delta$, $v=uzYZ$ and the second payer $v\to vt$ as in Section~6.
+
+As in Section~6, the shortest powers are too expensive for the first payer when $S$ is long. The next lemma bounds what the second payer pays for them.
+
+\stmt{LEMMA 10} The edge $v\to vt$ is fresh, and $S_1(v)=x^{L''}$ with $L''\le1+r+i<\kappa$. So $S_1(v)$ is not long. If $j$ letters are to come after $vt$, all short $w$ that this edge pays for cost together at most $\psi\,W_{j-c(L''+1)}$, with $\psi=\lam^7+\lam^8$ for $\beta=4$ and $\psi=10\lam^{12}$ otherwise.
+\pf $YZ$ uses only the letters $a$ and $z$, so $S_2(v)=SzYZ$, and $t$ is fresh. In Lemma~8 we used that $zE$, with $E=YZ$, is a suffix of $S_{q-1}(v)$. For $q=2$ this fails if $E$ contains $a$. But $S_1(v)$ is the last run of $SzYZ$. As $z\ne a$, it lies in $zYZ$, and $L''\le1+r+i$. For $\beta=4$ only case (a) occurs, and $1+r+i\le2$. Otherwise $1+r+i\le3$ and $\kappa\ge4$.
+
+After $t$ there remain $c(P)-i-1$ letters of $w$, with $P=\kappa+2+\delta+r$, so $w$ costs $W_{j-c(P)+i+1}$. As before, the edge determines $E$, and then $(r,\delta,i)$ determines $w$. For $\beta=4$, $c(p)=3p$ and $P-L''-1\ge3+\delta-i$, so $c(P)-c(L''+1)-i-1\ge8+3(\delta-i)-i$. If $E$ is empty, the triples are $(0,0,0)$ and $(0,1,0)$, with exponents at least $8$ and $11$. If $|E|=1$, they are $(1,0,0)$ and $(0,1,1)$, with exponents at least $8$ and $7$.
+
+Otherwise $P\le2\kappa+2$, so $c(P)\ge\kappa P-1$ by Lemma~7, and $c(L''+1)=\kappa(L''+1)$. As $P-L''-1\ge\kappa+\delta-i\ge4$, the exponent is at least $16-1-i-1\ge12$. There are ten triples with $r+\delta\le2$ and $0\le i\le\delta$. \sq
+
+\subsection*{The comparisons}
+Put $\varphi=\lam^3g$ and $A=\lam^{\kappa+3}g$, with $g$ as in Section~1 for $\mu=3$. The fee is at most $(\varphi+\psi)W_{j-c(L+1)}$ at an edge that is not a first payer with long $S$. A first payer with long $S$ keeps the words with $r+\delta\ge2$ in case (a) and with $r+\delta\ge3$ in case (b). In (a) its fee is at most $(g-1-\lam^3-2\lam^4)W_{j-c(L+2)}$, as in row~4. In (b) put $\nu=r+\delta-1\ge2$. Then $c(L+3+\nu)\ge m(L+3)+3\nu+1$: for $\nu\le L-1$ the left side is at least $m(L+3+\nu)-1$, and later steps are at least 3. So the fee is at most
+\[ \sum_{\nu\ge2}\ \sum_{r=0}^{\nu+1}2^r\lam^{r+3\nu+1}\;W_{j-m(L+3)} . \]
+By Lemma~10 an edge that is a second payer never has long $S$. If $y=a$ and $L=\kappa$, then $F_j(Sy)=0$, and (2) follows from the case $y=o$.
+\begin{center}\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l@{\hspace{7mm}}l@{\hspace{7mm}}l@{}}
+\textcolor{jade}{\sffamily\bfseries fee $<$ gap} & $\beta=4$ & all others\\ \hline
+$y=o$, $S$ not aligned & does not occur & $0.2187<0.8274$\\
+$y=o$, $S$ aligned, not long & $0.3526<0.3657$ & $0.2187<0.4564$\\
+$y=o$, $S$ long, (a) & $0.1883<0.3534$ & $0.0929<0.4483$\\
+$y=o$, $S$ long, (b) & does not occur & $0.0674<0.4483$\\
+$y\in S$ & $0.0693<0.1511$ & $0.0332<0.4442$\\
+\end{tabular}\end{center}
+\tabcap{3}{The comparisons for lists of two letters. Each entry has the unit of the corresponding row in Tables~1 and~2. For $\beta=4$ the second row is the case $L=2$; for $L=1$ the gap is at least $0.5834$.}
+
+So (2) holds at every fresh edge, and (3) proves the last row of the main theorem. The remark on starting from a given word holds here too. \sq
+
+\parttitle{8}{Three letters, all exponents between 2 and 3}
+Let $q=3$. This section treats $2^+$ and all $\beta,\beta^+$ with $2<\beta<3$. \emph{The proof is written out except for a finite list of comparisons, which a program makes in integer arithmetic.} Lean has not checked it.
+
+For these exponents two estimates of Sections~2 and~3 are too rough. First, the fee counted $3^r$ words $Y$, although $Y$ is good. Second, Lemma~5 chose one letter after $So\,p$, although by (5) \emph{every} continuation of $So\,p$ is gained. We repair both.
+
+\textbf{The sequences.} Put $\ee=\beta-2$ and $c(p)=p+g(p)$. So $g(p)=\ceil{\ee p}$ with $0<\ee<1$, or $g(p)=\floor{\ee p}+1$ with $0\le\ee<1$. In both cases
+\begin{equation} g(1)=1,\quad g(2)\le2,\quad g(p)\le g(p+1)\le g(p)+1,\quad g(p+p')\ge g(p)+g(p')-1,\quad g(p)\le p. \tag{6} \end{equation}
+So $\kappa=2$, and $c(p+1)$ is $c(p)+1$ or $c(p)+2$. Hence (1) holds with $\mu=1$, and with it everything in Sections~1 to 5 that does not mention constants. There are two kinds of sequences.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{First kind}, $c(2)=3$: the exponents from $2^+$ to $\frac52$. Then $g(N)\le N-1$ for $N\ge2$, so no $S$ is aligned.
+\item \emph{Second kind}, $c(2)=4$: from $\frac52^+$ on. Now $S$ is aligned if $c(N)=2N$ for $N=|S|+1$. Then $c(p)=2p$ for $p\le N$, by the statement on multiples in Section~5, and $c(p)\ge2p-1$ for $p\le2N$.
+\end{itemize}
+A good word contains no $xxx$, and no $xyxyx$ (first kind) or $xyxyxy$ (second kind). Let $\hat W_r$ be the number of words of length $r$ over three letters that can follow one given letter without these. So $W_r\le\hat W_r$, and these numbers are $1,3,8,22,58,154,\dots$ and $1,3,8,22,60,162,\dots$. Put
+\[ \lam=\tfrac25,\qquad\Theta=\sum_{r\ge0}\hat W_r\lam^{2r}<1.845,\qquad a_k=F_{k-1}(xx)/W_k,\qquad b_k=F_{k-1}(xy)/W_k\quad(x\ne y). \]
+So $a_k$ and $b_k$ are the shares of the $W_k$ words that begin with the given letter, and with another given letter, and $a_k+2b_k=1$.
+
+\stmt{LEMMA 11 (GROWTH)} $W_{k-1}\le\lam W_k$ for $k\ge1$. For $k\ge2$ we have $0.246\le a_k\le0.295$, hence $0.3525\le b_k\le0.377$, and $W_{k-1}\ge0.363\,W_k$.
+\pf For $k\le5$ a word of $k+1$ letters is too short for period 3, so $W_k=\hat W_k$, and $a_2,\dots,a_5$ are $\frac28,\frac6{22},\frac{16}{58},\frac{42}{154}$, or $\frac28,\frac6{22},\frac{16}{60},\frac{44}{162}$. Let $k\ge6$, and let the claim hold for smaller indices. Extend the $W_{k-1}$ words by each of the three letters, and count the results that end in a power, as shares of $W_{k-1}$.
+
+\emph{Period 1.} The word before ended in $xx$. Goodness does not change when a word is reversed, so this share is exactly $a_{k-1}$. \emph{Period 2, first kind.} The word before ended in $xyxy$. By reversal there are $2F_{k-4}(xyxy)$ of these. After $xyxy$ the letter $x$ is forbidden, so $F_{k-4}(xyxy)\le(a_{k-4}+b_{k-4})W_{k-4}$, and the share is at most $(1+a_{k-4})\lam^3\le1.295\,\lam^3$. \emph{Other periods $P$.} All but the last $c(P)$ letters determine the result, so the share is at most $\lam^{c(P)-1}$. This is at most $\lam^P$ for $P\ge3$, and for the second kind at most $\lam^{P+1}$ for all $P\ge2$.
+
+Together, the periods from 2 on have a share of at most $s=1.295\lam^3+\lam^3/(1-\lam)<0.1896$. With $a=a_{k-1}$ this gives $W_k\ge(3-a-s)W_{k-1}>2.515\,W_{k-1}$. For the upper bound on $a_k$, no $x$ follows $xx$, so $F_{k-1}(xx)=2F_{k-2}(xxy)\le2F_{k-2}(xy)=(1-a)W_{k-1}$. So $a_k\le(1-a)/(3-a-s)$. This decreases in $a$, and for $a=0.246$ it is less than $0.2941$.
+
+For the lower bounds, $W_k\le(3-a)W_{k-1}\le2.754\,W_{k-1}$ by the count for period 1. A power in $xxyv$ that starts at the first letter has period $P\ge3$. Its first $P$ letters are $xxym$ with $|m|=P-3$, and the next $c(P)\ge|m|+4$ are determined. So $F_{k-2}(xxy)\ge F_{k-2}(xy)-\lam^4\Theta W_{k-2}$, and $a_k\ge(1-a-2\lam^5\Theta)/(3-a)$. This decreases in $a$, and for $a=0.295$ it is more than $0.2466$. \sq
+
+\stmt{LEMMA 12 (WORDS AFTER A GIVEN HISTORY)} Let $h$ be a good word with last letter $\ell$. Call a word $p$ \emph{lost} if $\ell p$ is good, $hp$ is not good, and $hp'$ is good for every proper prefix $p'$ of $p$. Then $F_k(h)=W_k-\sum_{p\text{ lost}}F_{k-|p|}(\ell p)$. For $n=|p|\le k$ the share $F_{k-n}(\ell p)/W_k$ is
+\entry{a}{for $n=1$, at most $0.295$ if $p=\ell$ and $0.377$ if not, when $k\ge2$; and $\frac13$ when $k=1$;}
+\entry{b}{for $n\ge2$ and $k\ge n+2$, at most $\lam^{n-1}\cdot0.295$ if $\ell p$ ends in two equal letters and $\lam^{n-1}\cdot0.377$ if not; and at most $\lam^n(1-\sigma)$, where $\sigma$ is the sum of $0.246$ or $0.3525$ over the letters $x$ for which $\ell px$ is not good, with $0.246$ if $x$ is the last letter of $p$;}
+\entry{c}{for $k=n$ and $k=n+1$, equal to $1/W_n$ and $(3-t)/W_{n+1}$, with $t$ the number of these letters $x$.}
+All lost $p$ that complete a power of a visible period $P$ have together a share of at most $\lam^{e_P}$. Those that complete a power whose first $P$ letters are $s\,m$, with $s$ a suffix of $h$ of length $a\ge2$, have for given $a$ and $|m|$ together a share of at most $\hat W_{|m|}\lam^{|m|+c(a+|m|)}$.
+\pf If $\ell v$ is good and $hv$ is not, exactly one prefix of $v$ is lost. This gives the formula. (a) is Lemma~11. In (b), forget all but the last two letters of $\ell p$, or all but the last one, and use Lemma~11 for the index $k-n+1$ or $k-n$. (c) is a count. The last two statements are in the proof of Lemma~2. \sq
+
+\subsection*{Gaps}
+At a fresh edge let $N=L+1$, and let $i=g(N)-1$, so that $c(N)-1=N+i$ and $0\le i\le L$. Let $S_1$ consist of the first $i$ letters of $S$; so $S_1=S$ if $S$ is aligned. The word $S$ has exactly two letters and no $xxx$; in particular $L\ge2$.
+
+\stmt{LEMMA 13 (GAPS)} Let $j$ letters be to come after the fresh edge, and $k=j-c(N)\ge0$.
+\entry{a}{The word $h=SoSoS_1$ is good, and $F_j(So)-F_j(oSo)\ge F_{k+1}(h)$. After $h$ one letter completes a power of period $N$: the letter number $i+1$ of $S$, or $o$ if $S$ is aligned. If $S$ is not aligned, $ho$ is good too, so $F_{k+1}(h)\ge F_k(ho)$.}
+\entry{b}{Let $p'$ be the first $c(N+1)$ letters of $(oSo)^\infty$. If $So\,p'$ is good, the gap in (a) is larger by at least $F_{k-d}(So\,p')$, with $d=c(N+1)-c(N)$; this is $0$ for $k<d$.}
+\entry{c}{Let $S$ be aligned and $c(N+1)=2N+1$. For each of the two letters $x$ of $S$ let $p_x=(xoSo)^2$. If $So\,p_x$ is good, the gap is larger by at least $F_{k-4}(So\,p_x)$ again.}
+\entry{d}{Let $S$ be aligned and $N\ge8$. If $c(N+1)=2N+2$, then $So\,p'$ is good. If $c(N+1)=2N+1$, both words $So\,p_x$ are good. After them one letter completes a power of a visible period with $e_P=1$, namely $o$ and $x$. The other visible periods cost together at most $3\lam^{2N-2}$.}
+\entry{e}{Let $y\in S$, and let $R$ be the part of $S$ after the last $y$, $r=|R|$. Then $r\le2$. Let $j\ge c(r+1)$, now put $k=j-c(r+1)$, and let $p$ be the first $c(r+1)-1$ letters of $(Ro)^\infty$. Then $So\,p$ is good, and}
+\[ F_j(So)-F_j(Sy)\ \ge\ F_{k+1}(So\,p)-\sum_{a=r+2}^{L+1}\ \sum_{m\ge0}\hat W_m\lam^{m+c(a+m)-c(r+1)}\,W_k . \]
+\pf (a) $h$ is $So$ followed by the first $c(N)-1$ letters of $(So)^\infty$. The proof of Lemma~5 shows that $h$ is good, and its part (a) that $ho$ is good if $S$ is not aligned. With the next letter of $(So)^\infty$ it ends with $N+i+1=c(N)$ matches at distance $N$. The word $oh$ has period $N$ and $N+c(N)$ letters, so it is not good. Now use (5).
+(b) $oSo\,p'$ has period $N+1$ and length $N+1+c(N+1)$. Use (5) again. The words counted here begin with $o$ and those in (a) with the word $S$.
+(c) As $N+2\le2N$, we have $c(N+2)=2N+3$. In $oSo\,p_x$ all letters of $p_x$ but the first are matched at distance $N+2$, and these are $2N+3$. Use (5). The words begin with $xo$, so they are new.
+(d) These are the words of Lemma~7(a) and (b) with $m=2$. Its proof that they are good uses only the values of $c$ above and $N\ge6$. In $So\,p'$ the distances from the last $o$ to earlier ones are $N$, $N+1$, $2N+1$ and $2N+2$. The proof there gives $e_{N+1}=1$, at most one match for $N$ and $2N+1$, and at most $2N+2$ for $2N+2$. In $So\,p_x$ the distances are $N$, $N+2$, $2N+2$ and $2N+4$, with $e_{N+2}=1$, at most two matches for $N$ and $2N+2$, and at most $N$ for $2N+4$. As $c(2N+t)\ge4N-1+t$, all other $e_P$ are at least $2N-2$.
+(e) $R$ is a power of one letter, so $r\le2$. The rest is the proof of Lemma~4 without the last letter of its word $h$, and with $\hat W_m$ for the number of words~$m$. For $j<c(r+1)$ nothing is lost, as there. \sq
+
+\subsection*{Fees}
+Let $\nu=r+\delta$, so that $P=N+1+\nu$. In the unit $W_{j-c(N)}$, the words $w$ with a given $\nu$ cost at most
+\begin{equation} \lam^{c(N+1+\nu)-c(N)}\sum_{r=0}^{\nu}\hat W_r\lam^r,\qquad\text{where}\quad c(N+1+\nu)-c(N)\ \ge\ c(\nu+1)-1\ \ge\ \nu+1 \tag{7} \end{equation}
+by (6). If the first payer pays for everything, the fee is at most $\lam\Theta/(1-\lam)<1.230$.
+
+For some $S$ this is too much for the gap, and the first payer gives some words to the second payer of Section~6. We call these words \emph{moved}:
+\begin{center}\small\renewcommand{\arraystretch}{1.2}\begin{tabular}{@{}l@{\hspace{8mm}}l@{}}
+$S$ at the first payer & moved words\\ \hline
+first kind, $i\ge2$ and $g(3)=1$ & $\nu\le1$\\
+first kind, $i\ge2$ and $g(3)=2$ & $\nu=0$\\
+first kind, $i=1$ and $c(N+1)\ge c(4)+3$ & $\nu=0$\\
+second kind, $S$ aligned and $N\ge8$ & $\nu\le2$\\
+\end{tabular}\end{center}
+
+\stmt{LEMMA 14 (MOVED WORDS)} Let $t$, $Z$ and $v=uzYZ$ be as in Section~6, let $v\to vt$ be the second payer of a moved word $w$, and $L''=|S_2(v)|$. The edge $v\to vt$ is fresh and lies above $w$. If $j$ letters are to come after $vt$, then $w$ costs $W_{j-c(L''+1)-e}$ with $e=c(P)-|Z|-1-c(L''+1)$. For a fixed edge $v\to vt$, the numbers $N$ and $|YZ|$ are fixed, $L''\le3+|YZ|$, and $w$ is determined by $\delta$ and $|Z|$, where $|Z|\le\delta$, $|Z|\le|YZ|$ and $\nu=|YZ|-|Z|+\delta$.
+\pf As in Lemma~8, $S_3(v)=SzYZ$ does not contain $t$, and $z$ is the last fresh letter of $v$. So the edge determines $z$, the word $YZ$, and then $u$, $S$ and $N$. As $r=|YZ|-|Z|$, the numbers $\delta$ and $|Z|$ determine $w$. After $t$ there remain $c(P)-|Z|-1$ letters of $w$, at least one, since $|Z|+1\le3<c(P)$. Finally, $S_2(v)$ is a suffix of $SzYZ$ with two letters. If it contains $z$, it reaches at most over the last run of $S$, because $z\notin S$, and this run has at most two letters. \sq
+
+\vspace{4pt}
+So a second payer receives at most the largest sum of $\lam^e$ over the pairs $(\delta,|Z|)$ that belong to moved words, for any $N$ and $|YZ|$. The program computes it and confirms $e\ge0$. So the index $j-c(L''+1)$ is not negative, since $n-|w|\ge0$. A second payer may also be a first payer, and then its fees are added.
+
+\subsection*{The first case: overlaps}
+For $2^+$ we have $c(p)=p+1$, so $g(N)=1$ and $i=0$ for every $S$. Nothing is moved, and the fee is less than $1.228\,W_k$, since here $\Theta<1.842$. The gap for $y=o$ is $F_{k+1}(SoSo)$. After $SoSo$ the first letter $x$ of $S$ is lost, because $SoSox$ is an overlap. If nothing else were lost, the gap would be at least $\frac52(1-0.377)W_k>1.55\,W_k$. The other lost beginnings are longer. For $S=\word{011}$ and $o=\word2$, for example, $h=\word{01120112}$, and Lemma~12 gives at least $0.746\,W_k$ for $h\word1$ and $0.640\,W_k$ for $h\word2$, together $1.386\,W_k$. The least bound of all, $1.318\,W_k$, belongs to words $S$ of ten or more letters of which only the last nine are used. For the letters $y\in S$ the program finds a difference of at least $0.21\,W_{j-c(r+1)}$. So one payer is enough for overlaps.
+
+\subsection*{The finite check}
+The program \lean{three_letters.cc} compares fee and gap for every $k\ge0$ at once. It bounds $F_k(h)$ from below by Lemma~12, with all lost $p$ of at most 15 letters listed, and the longer ones estimated by the last two statements of the lemma. It is enough to consider finitely many cases.
+
+\emph{Sequences.} The program uses $c(1),\dots,c(20)$ exactly and $c(p)\ge p+g(20)$ for $p>20$. The first 20 values change only when $\ee$ passes a fraction with denominator at most 20. There are 129 of these in $[0,1]$, with 128 intervals between them. At a fraction itself, $\ceil{\ee p}$ gives the sequence of the interval on its left, and $\floor{\ee p}+1$ that of the interval on its right. So there are 128 sequences, 64 of each kind.
+
+\emph{Words $S$ with $L\le9$.} All are considered. For $y=o$ the gap is that of Lemma~13(a), (b) and (c), where $F_{k+1}(h)$ is bounded directly or as the sum of $F_k(hx)$ over the letters $x$ that may follow. The family in (b) needs $k\ge d$, and those in (c) need $k\ge4$. For smaller $k$ the program leaves them out and counts only the words $w$ that such a $k$ allows. For $W_{k-d}$ it uses $0.363^dW_k$, and $W_k/W_d$ if this is smaller, which covers $k=d$.
+
+\emph{Words $S$ with $L\ge10$, $y=o$.} We use the last nine letters $T$ of $S$, and (7) with the bound $c(\nu+1)-1$. In Lemma~12 powers with $a\ge2$ that begin before $T$ are estimated for every $a$. It remains to see which visible periods there are.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item $i=0$: $h=SoSo$ ends in $o$, and the only visible period is $N$. It costs the first letter of $S$. Both possible letters are tried.
+\item $i=1$: $h=SoSox$ with $x$ the first letter of $S$. Period $N$ costs the second letter of $S$. Any other period that is not seen in $Tox$ has $P\ge11$ and only one match, since the letter before $x$ is $o$. These cost at most $\sum_{P\ge11}\lam^P$. All pairs of first letters are tried.
+\item $i\ge2$, $S$ not aligned: we use only $ho=SoSoS_1o$. By Lemma~5(a) its visible periods are $i+1$ and $N+i+1$, each with at most $i+1$ matches. The second costs at most $\lam^{12}$. For $i\le7$ all words $S_1$ are tried, and period $i+1$ is seen in $ToS_1o$. For $i\ge8$ all possible last seven letters of $S_1$ are tried. Period $i+1$ then costs at most $\lam^{g(9)}$ if $g(9)\ge2$, and one letter, not $o$, if $g(9)=1$.
+\item $S$ aligned, so $N\ge11$: we use only the words of Lemma~13(d). They end in $To$, one letter is lost, and the other visible periods cost less than $\sum_{P\ge11}\lam^P$. The units are $W_{k-2}$ or twice $W_{k-4}$. The first payer keeps the words with $\nu\ge3$. Their exponent in (7) is at least $2\nu+1$ for $\nu\le10$, by $c(p)\ge2p-1$, and at least $\nu+10$ after that; so it pays only for $k\ge7$.
+\end{itemize}
+\emph{Letters $y\in S$.} The gap is that of Lemma~13(e), and the fee is at most $\lam^{c(N)-c(r+1)}$ times the fee above. For $L\ge10$ let $n$ be the length of the known end of $So\,p$. A visible period $P\ge n-1$ has at most as many matches as letters follow the last $o$. This is at most one, or two if $c(3)=6$, and then $c(P)\ge P+2$. So these periods cost at most $\sum_{P\ge n-1}\lam^P$. If $Sy$ is not good, (2) follows from the case $y=o$. The same comparison without a fee gives Lemma~4 for all $S$ with at most two letters, which Lemma~3 needs.
+\begin{center}\small\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l@{\hspace{4mm}}l@{\hspace{4mm}}l@{\hspace{4mm}}l@{}}
+ & \textcolor{jade}{\sffamily\bfseries fee $<$ gap} & \textcolor{jade}{\sffamily\bfseries at $S$} & $c(1),c(2),\dots$\\ \hline
+$y=o$, $i=0$, $L\le4$ & $1.2275<1.4825$ & \word{011} & $2,3,4,5,6,7,8,9,10,11$\\
+$y=o$, $i=0$, $5\le L\le9$ & $1.2275<1.4804$ & \word{011011} & $2,3,4,5,6,7,8,9,10,11$\\
+$y=o$, $i=0$, $L\ge10$ & $1.2275<1.3187$ & \word{..001100100} & $2,3,4,5,6,7,8,9,10,11$\\
+$y=o$, $i=1$, nothing moved & $1.2325<1.3950$ & \word{010} & $2,3,4,6,7,8,9,11,12,13$\\
+$y=o$, $i=1$, moved, $L\le9$ & $0.8236<1.2570$ & \word{01100100} & $2,3,4,5,6,7,8,9,11,12$\\
+$y=o$, $i=1$, moved, $L\ge10$ & $0.8275<0.9796$ & \word{..001100100} & $2,3,4,5,6,7,8,9,10,11$\\
+$y=o$, $i\ge2$, $L\le9$ & $0.3983<0.6710$ & \word{001001100} & $2,3,4,5,7,8,9,10,11,13$\\
+$y=o$, $2\le i\le7$, $L\ge10$ & $0.4755<0.5273$ & \word{..001100100} & $2,3,4,5,6,7,8,9,10,11$\\
+$y=o$, $i\ge8$, $L\ge10$ & $0.4755<0.4998$ & $S_1=\word{..0011001}$ & $2,3,4,5,6,7,8,9,10,11$\\
+$y\in S$, with a fee & $0.0004<0.2124$ & \word{..001101001} & $2,3,4,5,6,7,8,9,10,11$\\
+$y\in S$, no fee & $0<0.9069$ & \word{0} & $2,3,4,5,6,7,8,9,10,11$\\
+\hline
+$y=o$, $i=1$, nothing moved & $0.3636<1.6602$ & \word{01} & $2,4,5,7,8,10,11,13,14,16$\\
+$y=o$, $i\ge2$, $L\le9$ & $0.6640<1.0127$ & \word{0100100} & $2,4,5,7,8,10,11,13,14,16$\\
+$y=o$, $2\le i\le7$, $L\ge10$ & $0.6640<0.9380$ & \word{..001001010} & $2,4,5,7,8,10,11,13,14,16$\\
+$y=o$, $i\ge8$, $L\ge10$ & $0.6640<0.9518$ & $S_1=\word{..0110101}$ & $2,4,5,7,8,10,11,13,14,16$\\
+$y=o$, aligned, $N\le7$ & $0.5868<0.7675$ & \word{01010} & $2,4,6,8,10,12,13,15,17,19$\\
+$y=o$, aligned, $8\le N\le10$ & $0.0102<0.0202$ & \word{00100100} & $2,4,6,8,10,12,14,16,18,19$\\
+$y=o$, aligned, $N\ge11$, $2N+2$ & $0.0102<0.0832$ & \word{..001001010} & $2,4,6,8,10,12,14,16,18,20$\\
+$y=o$, aligned, $N\ge11$, $2N+1$ & $0.0102<0.0202$ & \word{..001011010} & $2,4,6,8,10,12,14,16,18,20$\\
+$y\in S$, with a fee & $0.0001<0.2127$ & \word{001100100} & $2,4,6,7,9,11,12,14,16,17$\\
+$y\in S$, no fee & $0<1.4093$ & \word{0} & $2,4,5,7,8,10,11,13,14,16$\\
+\end{tabular}\end{center}
+\tabcap{4}{The comparisons for three letters. Above: the first kind, exponents from $2^+$ to $5/2$. Below: the second kind, from $5/2^+$ to below 3. For each kind of edge the table shows the case with the least difference among the 64 sequences. The unit is $W_{j-c(N)}$ for $y=o$ and $W_{j-c(r+1)}$ for $y\in S$. Two dots stand for unknown earlier letters; $2N+2$ and $2N+1$ are the value of $c(N+1)$.}
+
+The program makes 203\,023 such comparisons in between two and three minutes, and in each of them the fee is smaller. All quantities are integer multiples of $10^{-18}$, with fees rounded up and gaps down. So (2) holds at every fresh edge, and (3) proves the main theorem for all exponents between 2 and 3. The remark on starting from a given word holds here too. \sq
+
+\parttitle{9}{When equality holds}
+For $n\le\kappa$ every word of length $n$ is good, and all lists give $q^n$. From $n=\kappa+1$ on, only constant lists attain the minimum among lists \emph{fixed in advance}. For adaptive lists this is false: for cubes, $q=3$ and $n=3$, offer always $\{\word0,\word1,\word2\}$, but $\{\word0,\word1,\word3\}$ after the first letter \word0. There are again 24 cube-free words.
+
+\stmt{THEOREM 3} Let $c$ and $q$ be as in Theorem~1 or in the main range of Theorem~2, and let $L_1,\dots,L_n$ be sets of $q$ letters, $n\ge\kappa+1$. If exactly $T_q(n)$ good words $w$ have $w_i\in L_i$ for all $i$, then $L_1=\dots=L_n$.
+\pf For squares this is \cite[Theorem 2]{1} for $q\ge5$ and \cite{2} for $q=3$. Let $\kappa\ge2$, and suppose that $s\ge2$ is the first position with $L_s\ne L_1$. Take $y\in L_1\setminus L_s$ and $x\in L_s\setminus L_1$. We choose a good word $u$ of length $s-1$ over $L_1$, replace its child $ux$ by $uy$, and choose new lists below $uy$. The new tree has at least $T_q(n)$ good leaves by these theorems. So it is enough that $uy$ gets \emph{fewer} good leaves than $ux$ had. Put $k=n-s$.
+
+\emph{Case $s-1\ge\kappa$: the new letter is kept and the old one is dead.} Let $u$ end in $y^\kappa$. Such a good $u$ exists: reverse it and use Lemma~2 for $h=y^\kappa$. There $e_1=1$, and $e_P\ge c(P)-\kappa+P\ge2P-1$ for $2\le P<\kappa$, so the factor is at least $1-A-\lam-\lam^3/(1-\lam^2)>0$. Then $uy$ ends in $y^{\kappa+1}$ and has no good leaf below it. Let $N_i$ be the number of good words $uxv$ with $|v|=i$ that follow the lists. In a power that ends in $v$, this $x$ is not matched, since $u$ has no $x$. So all $c(p)$ matched letters lie in $v$ and are determined by the letters before them, and $N_{i+1}\ge qN_i-\sum_pN_{i+1-c(p)}$. As in Lemma~1, $N_{i+1}\ge N_i/\lam$. So $N_k>0$.
+
+\emph{Case $s-1<\kappa$.} Put $i=s-1\ge1$ and $u=y^i$. Below $uy$ offer always the same $q$ letters, among them $y$. This gives $F_k(y^{i+1})$ good leaves. Below $ux$ there were at least $F_k(y^ix)$, by the remark that ends Section~6. We have $k=n-1-i\ge\kappa-i\ge1$, and show $F_k(y^i\,o)>F_k(y^{i+1})$ for a letter $o\neq y$. Use the proof of Lemma~4 with $S=y^i$, $r=0$. The loss is at most $\lam^\mu g\,W_{k-\kappa}$, and $0$ if $k<\kappa$. For the gain, $y^{i+1}y^{\kappa-i}$ is not good, so words that continue $y^io$ and begin with $o^{\kappa-i}$ are gained. If $k=\kappa-i$, this is one word, and the loss is $0$. If $k>\kappa-i$, there are at least $F_{k-\kappa+i-1}(h)$ with $h=y^io^{\kappa-i+1}y$. Its visible $P$ are at least $\kappa-i+2\ge3$ and have $d_P=1$, so $e_P\ge c(P)-1\ge P$. The gain is at least $(1-A-\tau(3))W_{k-\kappa+i-1}$, which is more than $\lam^\mu g\,W_{k-\kappa}$ by row~2. \sq
+
+\vspace{4pt}
+So the idea of the proof of \cite[Theorem 2]{1} carries over when the lists first change after position $\kappa$. A first change at one of the positions $2,\dots,\kappa$ needs the second case, because there $uy$ is still good. For the last two rows of the main theorem, Sections~7 and~8, we have not proved that equality forces constant lists.
+
+\parttitle{10}{Four consequences}
+The proofs in this section are short and are not in Lean.
+
+\subsection*{Growth rates}
+Let $\alpha(q,\beta)=\lim_n T_q(n)^{1/n}$ be the growth rate of the $\beta$-free words over $q$ letters, where $\beta$ may carry a plus. Shur \cite{7} determined it numerically and asymptotically. By the main theorem his results hold for lists as well.
+
+\stmt{COROLLARY} Let $q$ and $\beta$ be as in the main theorem, and let $V(n)$ be the least number of $\beta$-free words of length $n$ that lists of $q$ letters can leave, adaptive or not. Then $V(n)=T_q(n)$, so $V(n)^{1/n}\to\alpha(q,\beta)$. In particular, for each fixed integer $m\ge2$ and $q\to\infty$, by \cite[Theorem 1]{7},
+\[ \lim_{n\to\infty}V(n)^{1/n}=\begin{cases} q-\frac1{q^{m-1}}+\frac1{q^m}-\frac1{q^{2m-2}}+O\bigl(\frac1{q^{2m-1}}\bigr) & \text{from }m^+\text{ to }m+\frac12,\\[3pt] q-\frac1{q^{m-1}}+\frac1{q^m}+O\bigl(\frac1{q^{2m-1}}\bigr) & \text{from }(m+\frac12)^+\text{ to }m+1. \end{cases} \]
+
+\begin{center}\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{\hspace{8mm}}c@{}}
+$q$ & $\beta=2$ & $2^+$ & $3$ & $3^+$\\ \hline
+3 & 1.301762 & 2.605879 & 2.701562 & 2.911924\\
+4 & open & 3.728494 & 3.778951 & 3.948787\\
+5 & 3.732539 & 4.789851 & 4.822067 & 4.966241\\
+\end{tabular}\end{center}
+\tabcap{5}{Growth rates of the minimum over all lists of $q$ letters. The numbers are Shur's \cite[Table 1]{7}, computed for one alphabet and rounded to six digits. ``Open'' means that we cannot say whether the minimum over lists grows at his rate.}
+
+For comparison, Lemmas~1 and~11 give only the lower bounds $\frac52$ for $q=3$, and $q-\frac25$ for $q\ge4$, $\beta>2$.
+
+\subsection*{Random letters}
+\stmt{THEOREM 4} Let $c$ and $q$ be as in Theorem~1 or Theorem~2. Let $X_1,\dots,X_n$ be random letters from a finite alphabet such that, for every $i$ and every possible value of $X_1\cdots X_{i-1}$, no letter has conditional probability above $1/q$ of being $X_i$. Then
+\[ \Pr(X_1\cdots X_n\text{ is good})\ \ge\ \frac{T_q(n)}{q^n}. \]
+Independent uniform letters from one alphabet of $q$ letters give equality. If the $X_i$ are independent and $n\ge\kappa+1$, and $c,q$ are not among the cases of Sections~7 and~8, there is equality only in this case.
+\pf The vectors $(p_a)$ with $0\le p_a\le1/q$ and $\sum_ap_a=1$ form a polytope. At a vertex at most one coordinate lies strictly between $0$ and $1/q$, and since the sum is $q\cdot\frac1q$, there is none. So every such law is a mixture of uniform laws on sets of $q$ letters. For every word $u$ of length less than $n$ draw a random set $S(u)$ of $q$ letters accordingly for the conditional law of the letter after $u$ (any set if $u$ has probability $0$), independently for all $u$. Then walk from the empty word, choosing each time a uniform letter from the set at the present word. This gives the law of $X_1\cdots X_n$. Once the sets are drawn, the word is a uniform path in a tree in which every vertex offers $q$ letters, and at least $T_q(n)$ of the $q^n$ paths are good. Average over the sets.
+
+If the letters are independent, one random set $S_i$ for each position is enough, with $S_1,\dots,S_n$ independent. Equality means that almost surely exactly $T_q(n)$ good words follow these sets. By Theorem~3 they are then all equal, and independent sets that are almost surely equal are constant. \sq
+
+\vspace{4pt}
+This is a natural reason to allow lists that depend on the past: the comparison becomes a statement about every random source whose next letter never has probability above $1/q$. If this bound is not the reciprocal of an integer, the vertices of the polytope have one smaller coordinate, and we prove nothing.
+
+\subsection*{A count that needs no comparison}
+Lemma~1 uses only that the last $c(p)$ letters of a power are determined by the letters before them. We state it in general, also for exponents below 2. \emph{Let $c(p)\ge1$ for all $p$, and suppose that for some real $b\ge1$}
+\begin{equation} b+\sum_{p\ge1}b^{1-c(p)}\ \le\ q . \tag{8} \end{equation}
+\emph{Then, for all lists of $q$ letters, even adaptive ones, the number $N_k$ of good words of length $k$ satisfies $N_{k+1}\ge b\,N_k$.} Indeed, a good word followed by an offered letter that completes a power of period $p$ is determined by all but its last $c(p)$ letters. By induction $N_{k+1-c(p)}\le b^{1-c(p)}N_k$, so $N_{k+1}\ge qN_k-\sum_pN_{k+1-c(p)}\ge bN_k$. This is not new in substance: for one alphabet and the exponents $\frac{t+1}t$ and $\frac{t+1}t^+$ with an integer $t$ these are Lemmas~1 and~3 of Rosenfeld \cite{8}, and his proofs do not change for lists.
+
+\subsection*{Repetition thresholds for lists}
+Let $RT_\ell(q)$ be the infimum of the exponents that can be avoided on all paths from any lists of size $q$. This is the list repetition threshold of Zhao and Zhu \cite{6}. They write that it is not known for any $q$. Bosek, Grytczuk, Nayar and Zaleski \cite{15} conjecture Dejean's bound for lists of size $q\ge5$ and state, without a proof, that it holds asymptotically, for lists of size $(1+o(1))q$. Their Theorem~3 has the list size $t+2\sqrt t$ of the last statement below, for a weaker property: no two among any $t$ consecutive intervals of equal length are coloured alike. The next theorem is a remark on Rosenfeld's Lemma~3; what we add are adaptive lists and the choice of $b$ for large $q$, which gives the error term.
+
+\stmt{THEOREM 5} For $q\ge5$
+\[ 1+\frac1{q-1}\ \le\ RT_\ell(q)\ \le\ 1+\frac1{(\sqrt q-1)^2},\qquad\text{so}\quad RT_\ell(q)=1+\frac1q+O\bigl(q^{-3/2}\bigr) . \]
+Moreover, if $t\ge2$ is an integer with $t+2\sqrt t\le q$, then for any lists of size $q$, even adaptive ones, there is an infinite word without exponents above $1+\frac1t$.
+\pf For equal lists the threshold is $\frac q{q-1}$ by Dejean's conjecture, now a theorem; see \cite[\S1]{8} for the history. This gives the lower bound.
+
+For the upper bound let $\alpha=(\sqrt q-1)^{-2}$ and $c(p)=\ceil{\alpha p}$. At most $m/\alpha$ periods have $c(p)\le m$. By partial summation, for $b>1$,
+\[ \sum_{p\ge1}b^{1-c(p)}=\sum_{m\ge1}\#\{p:c(p)\le m\}\,(b^{1-m}-b^{-m})\ \le\ \frac1\alpha\cdot\frac b{b-1} . \]
+For $b=\sqrt q$ the right side is $(\sqrt q-1)\sqrt q=q-b$, and (8) holds. So there are good words of every length, and an infinite one by compactness.
+
+For exponents above $1+\frac1t$ we use Rosenfeld's lemma: take $c(p)=\floor{p/t}+1$. The value $1$ occurs $t-1$ times and every larger value $t$ times. So (8) reads $b+(t-1)+\frac t{b-1}\le q$, and for $b=1+\sqrt t$ the left side is $t+2\sqrt t$. \sq
+
+\begin{center}\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l@{\hspace{7mm}}c@{\hspace{5mm}}c@{\hspace{5mm}}c@{\hspace{5mm}}c@{\hspace{5mm}}c@{\hspace{5mm}}c@{\hspace{5mm}}c@{}}
+$q$ & 5 & 6 & 7 & 8 & 10 & 20 & 100\\ \hline
+$RT_\ell(q)$ at most & $3/2$ & $10/7$ & $4/3$ & $5/4$ & $6/5$ & $27/25$ & $82/81$\\
+threshold for equal lists & $5/4$ & $6/5$ & $7/6$ & $8/7$ & $10/9$ & $20/19$ & $100/99$\\
+\end{tabular}\end{center}
+\tabcap{6}{Upper bounds for the list threshold. For $q=6$ and $q=20$ use (8) with $c(p)=\floor{3p/7}+1$, $b=\frac52$ and with $c(p)=\floor{2p/25}+1$, $b=\frac92$. The other entries come from the integer version, with $t=2,3,4,5,81$.}
+
+The theorem does not decide whether $RT_\ell(q)$ is ever larger than the threshold for equal lists.
+
+\subsection*{Circular words}
+A \emph{circular word} of length $n$ is a word written around a circle with $n$ marked places. It is good if all its factors of length at most $n$ are good.
+
+\stmt{THEOREM 6} Let $L_1,\dots,L_n$ be lists of $q$ letters at the places of a circle. In the following cases at least $\theta\,T_q(n)$ good circular words follow the lists:
+\begin{center}\small\renewcommand{\arraystretch}{1.2}\begin{tabular}{@{}l@{\hspace{8mm}}l@{\hspace{8mm}}l@{}}
+squares & $q\ge5$ & $\theta=0.32$\\
+$2^+$, and all $\beta,\beta^+$ with $\beta>2$ & $q\ge4$ & $\theta=0.70$\\
+all $\beta,\beta^+$ with $\beta\ge3$ & $q\ge3$ & $\theta=0.52$
+\end{tabular}\end{center}
+Equal lists give at most $T_q(n)$. So up to the factor $\theta$ they are the worst case. The cases of Sections~7 and~8 are not covered.
+\pf In the three cases $c(p)\ge p$, $c(p)\ge p+1$ and $c(p)\ge2p$. Condition (8) holds with $b=\frac{5+\sqrt5}2$ in the first two cases and with $b=2.53$ in the third; it is enough to check equality in these bounds and the least $q$. For an interval $I$ of places let $N(I)$ be the number of good (linear) words that follow its lists. If $I$ is extended by one place at the right end, $N(I)$ grows at least by the factor $b$. The same holds at the left end, because the first $c(p)$ letters of a power of period $p$ are determined by the $p$ letters after them.
+
+Cut the circle between two places and let $N$ be the number of good linear words of length $n$ that we then read. By Theorems~1 and~2 $N\ge T_q(n)$; for squares, for Theorem~1 and for $k$-th powers this has been checked in Lean. Consider such a word that is not good on the circle. It contains a power of some period $p$, of length $p+c(p)\le n$, that goes across the cut. Let $s$ of its letters lie before the cut, so $1\le s\le p+c(p)-1$. As $c(p)\ge p$, we have $s\le c(p)$ or $s\ge p$.
+
+If $s\le c(p)$, delete the first $c(p)$ letters of the power, and otherwise the last $c(p)$. The deleted letters are determined by the $p$ letters of the power that remain. They reach the cut, so the other $n-c(p)$ places form an interval that does not cross the cut, and the word on it is good. For given $p$ and $s$ there are therefore at most $b^{-c(p)}N$ such words. In total at most
+\[ \sum_{p\ge1}(p+c(p)-1)\,b^{-c(p)}\,N \]
+linear words are not good on the circle. The terms decrease when $c(p)$ or $b$ grows, since $b>2$. So the sum is at most $0.674$ for squares, $0.292$ in the second case and $0.474$ in the third. \sq
+
+\vspace{4pt}
+So far as we know, equal lists may be exactly the worst case for fixed lists on a circle; exact counts for small $n$ show no exception. For lists of four letters revealed one at a time it is false: for squares and $n=6$ the minimum is $360$, and equal lists give $408$.
+
+\parttitle{11}{Below exponent 2}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l@{\hspace{6mm}}l@{\hspace{6mm}}l@{\hspace{6mm}}r@{\hspace{3mm}}c@{\hspace{3mm}}l@{}}
+\textcolor{jade}{\sffamily\bfseries class} & $q$ & first failure & adaptive & & constant\\ \hline
+$5/3$, $8/5$, $8/5^+$, $3/2^+$ & 3 & $n=8$ & 24 & $<$ & 30\\
+$3/2$, $7/5^+$ & 4 & $n=9$ & 192 & $<$ & 216\\
+$3/2$, $7/5^+$ & 5 & $n=9$ & 17880 & $<$ & 18000\\
+$4/3^+$ & 5 & $n=9$ & 16440 & $<$ & 16560\\
+$5/4^+$ & 5 & $n=10$ & 960 & $<$ & 1080\\
+$4/3$ & 5 & $n=11$ & 1200 & $<$ & 1440\\
+$8/5$ & 5 & $n=13$ & 25922280 & $<$ & 25922520\\
+$3/2^+$ & 5 & $n=13$ & 25730760 & $<$ & 25731000\\
+$5/3$ & 5 & $n=14$ & 97167600 & $<$ & 97167840\\
+\end{tabular}\end{center}
+\tabcap{7}{Good words of length $n$ for the best adaptive lists found and for the constant list. Two programs without common code agree on every row: \lean{beyond.cc} (or \lean{beyondcap.cc}) and \lean{slow.cc}, which tests every factor of every word. For $q=5$ and $n\ge11$ the adversary was limited to 6 letters in all (7 for $4/3$); this can only raise the adaptive number, so the failures are real, but an earlier one with more letters is not excluded by these runs. For $5/3$, $q=5$, there is no failure up to $n=12$; $n=13$ was searched only with 6 letters.}
+\end{minipage}\par\vspace{4pt}
+
+\textbf{The smallest example.} Take $5/3$, $q=3$, $n=8$. After \word{01}, six letters are to come. The old letter \word0 has 3 good continuations, a new letter has 2, and \word1 has none. So the constant list gives $3+2=5$, and the list $\{\word1,\word2,\word3\}$ gives $2+2=4$. A new letter is \emph{worse} than an old one: Lemma~4 is false.
+
+\textbf{Why the border is 2.} The first thing the proof uses is $c(p+1)>c(p)$. This holds for all $p$ exactly when $\alpha\ge1$, that is $\beta\ge2$: for $\alpha<1$ the numbers $c(1),\dots,c(p)$ cannot all differ once $\alpha p+1<p$. Lemma~4 needs it to make the loss, powers of period $a+i>r+1$, smaller than the gain, the power of period $r+1$. There is a second, structural effect.
+
+\stmt{LEMMA 15 (SINGLE CAUSE)} Let $c(1)\ge1$ and $c(p+1)>c(p)$ for all $p$. If $u$ is good, no letter $y$ completes forbidden powers of two different periods at the end of $uy$. So two periods always threaten two different letters.
+\pf Suppose that $uy$ ends in forbidden powers of periods $p<p'$. Let $s_0=y,s_1,\dots$ be the letters of $uy$ from the end, and $d=p'-p$. For $0\le i<c(p)$ we have $s_{i+p}=s_i=s_{i+p'}$. So $u$ has $c(p)$ consecutive matches at distance $d$. If $d\le p$, then $c(p)\ge c(d)$, and $u$ is not good. So $p'\ge2p+1$. The last $c(p')$ letters of $uy$ also stand $p'$ places earlier, and $c(p')\ge c(p)+p'-p>c(p)+p$. So a copy of the whole power of period $p$ stands inside $u$, a contradiction. \sq
+
+\vspace{4pt}
+For $\beta<2$ two periods can threaten the same letter, for example in the class $3/2^+$ after \word{0120232012}, where the letter \word0 completes periods 3 and 7. No shorter good word has this property. With a constant list one letter is then lost, and an adversary who keeps the two partners different removes two.
+
+\textbf{What this does not say.} We have no proof that constant lists fail to be minimal for \emph{every} $\beta<2$. For $7/4$, $7/4^+$, $9/5$, $9/5^+$, $11/6$ and $19/10$ no failure was found up to $n=13$ ($q=3,4$), $12$ ($q=5$) and $11$ ($q=6$). The failure for $5/3$, $q=5$, at $n=14$ shows how little this means. For lists fixed in advance no counterexample is known for any exponent.
+
+\parttitle{12}{What is open}
+\stmt{CONJECTURE} Constant lists are minimal for every $q\ge2$ and every match sequence with $c(1)\ge1$ and $c(p+1)>c(p)$ for all $p$. In particular they are minimal for all $\beta$ and $\beta^+$ with $\beta\ge2$.
+
+\vspace{4pt}\noindent For exponents it is open for $q=4$, $\beta=2$, and for $q=2$ and all exponents below 4. The evidence is exact: the minimum over all adaptive lists equals $T_q(n)$.
+\begin{center}\small\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l@{\hspace{8mm}}l@{}}
+$q=2$, cubes & to $n=14$; to $n=21$ with at most 3 letters in all\\
+$q=2$, overlaps ($2^+$) & to $n=15$\\
+$q=2$, $7/3$, $5/2$, $3^+$ & to $n=13$\\
+$q=4$, squares & to $n=13$ \cite{2}\\
+\end{tabular}\end{center}
+For general sequences we tested eleven sequences $c$ that do not come from an exponent, such as $2,3,5,6,7,\dots$ and $1,3,4,5,\dots$, for $q=2,3$ up to $n=9$ to $11$. There was no failure. Theorem~1 covers such sequences only for $q\ge4$ and under ($*$), or for $q=3$ with steps of at least 2. Lemma~7 uses the values $c(L+1),c(L+2),c(L+3)$ of an exponent.
+
+\emph{Where the method stops.} For $q=2$ the constants of Section~7 need $\kappa\ge3$ and $\mu\ge3$. Binary overlap-free words grow only polynomially, so there the method itself fails.
+
+\parttitle{13}{Earlier work}
+We found no earlier comparison of arbitrary lists with constant lists for powers other than squares.
+
+\textbf{The question for squares} is Rosenfeld's. He suspects that identical lists are the worst case for lists of three letters, perhaps also for adaptive lists \cite[\S6]{5}, and later conjectures the first and expects the second \cite[\S8]{4}.
+
+\textbf{Counts from lists, without a comparison.} The number of square-free words at least doubles with each letter when the lists have size 4 \cite[Lemma 2]{10}; Wanless and Wood have a general form of this counting argument \cite{11}. For cubes and lists of size 2, Bui and Rosenfeld prove at least $1.35^n$ words, and give a strategy against an adversary who chooses each list after the last letter \cite{3}. Lemma~1 is a recurrence of this known kind.
+
+\textbf{List-colour functions.} For proper colourings of a graph $G$ the same question is well studied. $P_\ell(G,k)$ is the least number of colourings over all lists of size $k$, and $P(G,k)$ is the chromatic polynomial, the number for constant lists. Kostochka and Sidorenko asked when the two agree. Donner proved it for all large $k$, Thomassen for $k>|V(G)|^{10}$, and Zhang and Dong for $k\ge23.41\,\Delta(G)$ if $\Delta(G)\ge3$; the history is in \cite[\S1]{12}. Agreement at $k$ does not imply agreement at $k+1$ \cite{13}. So a result for one list size does not by itself give the next. For paths and cycles the two agree for every $k$ \cite[\S1]{12}.
+
+\textbf{Nonrepetitive colourings of graphs} behave differently: constant lists are often not the worst case. Planar graphs have bounded nonrepetitive chromatic number, but no bound holds for lists \cite[\S1]{5}. Peng and Wu bound the list sizes needed in an online game on graphs of bounded degree; they do not count colourings \cite{14}.
+
+\textbf{Growth over one alphabet.} Shur \cite{7} studies the growth rate of the $\beta$-free words over $k$ letters. There is one alphabet throughout, and lists do not occur. His Theorem~1, quoted in Section~10, is an asymptotic formula as $k\to\infty$ for the exponents from $n^+$ to $n+1$, for each integer $n\ge2$. For $\beta<2$ he proves upper bounds and conjectures formulas; lower bounds are treated in \cite{8,9}. So 2 is a border there too. His lower bounds use a step like that of Lemma~1: a word that ends in a new power is determined by a prefix. Our proofs do not use his results; only the growth rates in Section~10 do.
+
+\textbf{Exponents above 2, lists.} Zhao and Zhu \cite{6} prove two existence theorems for paths $P_n$ by entropy compression. \emph{Theorem 1: for every $\varepsilon>0$ and all $n\ge1$, every assignment of lists of size 3 has a colouring without $(2+\varepsilon)$-repetitions. Theorem 2: for $n\ge5$, the least list size that always suffices to avoid fifth powers is 2.} They do not count colourings or compare with constant lists. The relation to our results is this.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \emph{Lists of size 3.} Our Theorem~2 for $2^+$ contains their Theorem~1 for every $\varepsilon>0$, since overlap-free words have no exponent above 2, and gives the best possible number $T_3(n)$, also for adaptive lists. That there are exponentially many such words is not new: Rosenfeld's square-free words \cite{4} are among them, and (8) with $b=2$ gives at least $3\cdot2^{n-1}$. By Lemma~11, $T_3(n)\ge3\,(5/2)^{n-1}$. New is that constant lists give the minimum.
+\item \emph{Lists of size 2.} For fifth powers, and already for fourth powers, Theorem~2 gives at least $T_2(n)$ words, also for adaptive lists (hand proof, Section~7). So it recovers the statement of their Theorem~2 that lists of size 2 suffice. For existence alone, the theorem of Bui and Rosenfeld on cubes \cite{3} is stronger. For cubes and lists of size 2 we prove nothing.
+\end{itemize}
+
+\textbf{Thresholds for lists.} Zhao and Zhu note that it seems challenging to decide whether the list threshold of Section~10 ever exceeds the ordinary one. Theorem~5 does not decide this. Theorems~1 and~2 do not help, since they concern exponents from 2 on and the ordinary threshold is below 2 for $k\ge3$. The failures in Table~7 do not answer it either: they need adaptive lists, while the threshold is about lists fixed in advance, and they lower a count at one length without making it zero. Two of them, $7/5^+$ for four letters and $5/4^+$ for five, lie exactly at the ordinary thresholds $7/5$ and $5/4$. So a proof that the thresholds agree there cannot go through a comparison of counts that also covers adaptive lists.
+
+\textbf{What was read.} Shur's paper \cite{7} was read in full. The other papers were searched, and only the passages cited here were read. MathSciNet and Google Scholar were not searched.
+
+\parttitle{14}{What was checked}
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \lean{constants.py}: Lemma~1 and Tables~1 and 2 with exact fractions, and the range in which ($*$) fails, Section~5 (all $\beta\le5$ with denominator below 60, $q\le6$).
+\item \lean{structure.py}: random words $S$ for $q=3,4,5$ and about 20 classes, among them exponents just below 3 and 4, where Lemma~7(b) occurs. For each word $h$ of Lemmas~4 to 7 it confirms that $h$ is good, that the word after $oSo$ or $Sy$ is not, and that $\sum\lam^{e_P}$ is at most the stated bound. It also takes random words $w\in\Omega$ and confirms both payers and the exponent in Lemma~8. Six runs of 90 seconds: about 48\,000 cases of Lemma~4, 18\,000 of Lemmas~5 to 7, 13\,000 first and 1\,900 second payers. No violation. The rarest case, $a=E$ for $q=3$ in Lemma~6, occurred 35 times.
+\item \lean{numeric.py}: exact values $F_k$ for all $S$ up to length 4 or 5, $q=3$ with $k\le9$ and $q=4$ with $k\le7$: Lemma~2, Lemma~4, and the strict inequality in the second case of Theorem~3.
+\item \lean{slow.cc}: all rows of Table~7.
+\item \lean{short_lists.py}, for Section~7: the growth conditions and Table~3 with exact fractions; and for 1074 pairs of an exponent and a word $S$ that the gap word is good, that the word it replaces is not, and that the visible periods cost at most the stated bound.
+\item \lean{three_letters.cc}, for Section~8: Lemma~11 for $k\le13$, the condition $e\ge0$ after Lemma~14, and all comparisons summarized in Table~4. This program is part of the proof.
+\end{itemize}
+A separate AI review read the proof for the main range and found no gap. Its own programs compared the gap bounds of Lemmas~5 to 7 with exact counts, recomputed the constants and Table~7, and found the sharper $\xi$ in Lemma~8 and the short case, Theorem~1. A second AI reviewer checked an earlier write-up of Section~7 by hand, recomputed the constants, and compared exact minima over adaptive lists with $T_2(n)$ for small $n$ ($n\le12$ for exponent 4, $n\le11$ for $4^+$ and 5). A third read the part on two letters in its present form, with what it uses from Sections~1 to~6, and found no gap in the mathematics. It recomputed Table~3 with its own programs, tested gap words, and compared exact minima with $T_2(n)$ for the exponents $4$, $4^+$, $\frac92$ and $5$ and $n\le12$.
+
+For Section~8 an AI reviewer read earlier write-ups of the proof for both kinds of sequences and found several small points, which are corrected here, and two wrong constants in a table that this version does not use. It wrote its own programs, which use exact fractions and other gap words in some cases. (The first of them ran in floating point before the reviewer saw the author's program, and in fractions after that. For the second kind the reviewer had seen the author's results, but not the program.) They confirm all 128 sequences, with least differences between gap and fee of $0.0317$ for the first kind and $0.0111$ for the second. It also compared exact minima over adaptive lists with $T_3(n)$ for 15 exponents between 2 and 3 up to $n=12$ and found them equal, and it tested the bounds of the present \lean{three_letters.cc} in about 156\,000 comparisons with exact counts. It then read Section~8 in its present form and \lean{three_letters.cc}, and found no error in the mathematics. All these reviews are by AI. They are tests and readings, not a formal proof.
+
+\textbf{Lean.} The Lean project and the programs above are at \href{https://github.com/Sinity/power-free-lists}{github.com/Sinity/power-free-lists}. The proofs use only the standard axioms. The program Comparator has confirmed that they prove the thirteen statements in \lean{Challenge.lean}, and three proof checkers accept them: Lean's own kernel, nanoda and con-ron. The project proves Theorem~1 also below a given word and for lists fixed in advance.
+\begin{center}\small\renewcommand{\arraystretch}{1.15}\begin{tabular}{@{}l@{\hspace{8mm}}l@{}}
+\toprule
+\textsf{\textbf{Statement}} & \textsf{\textbf{Status}}\\
+\midrule
+Theorem 1 & Lean\\
+Theorem 2, $q\ge4$: $\beta$ with $2<\beta<\frac{26}9$, $\beta^+$ with $2\le\beta<\frac{26}9$ & Lean\\
+Theorem 2, $q=3$: $\beta$ with $3<\beta<\frac{31}8$, $\beta^+$ with $3\le\beta<\frac{31}8$ & Lean\\
+Theorem 2, $q\ge3$: all $k$-th powers, $k\ge3$ & Lean\\
+Theorem 2, the rest of the main range & hand proof, one AI review\\
+Theorem 2, $q=3$, all exponents between 2 and 3 (Section 8) & proof with a computer check\\
+Theorem 2, $q=2$ (Section 7) & hand proof, see above\\
+Theorems 3 to 6 and Lemma 15 & hand proof\\
+Table 7 & two programs\\
+\bottomrule
+\end{tabular}\end{center}
+The rest of the main range has two parts. For the exponents just below an integer Lemma~7(b) is needed, which is not in Lean. The other exponents, for example $\frac72$ with $q=4$ or $\frac92$ with $q=3$, follow from Theorem~1; only the step from the exponent to the match sequence, with ($*$), is done by hand.
+
+\textbf{Provenance.} Sinity selected and directed this research project. Claude agents found the argument for the main range, reviewed it and wrote this paper. The idea for two letters, with its first constants, came from a run of Gemini 4 Neon (Google). Claude agents worked out the proof from its scripts and checked it. No human mathematical review is claimed.
+
+\references
+\bibentry{1}{\href{https://hexagonmath.org/2612.06026}{\emph{Square-free words from large lists}}, Hexagon 2612.06026 (2026).}
+\bibentry{2}{\href{https://hexagonmath.org/2612.05606}{\emph{Square-free words from adaptive lists}}, Hexagon 2612.05606 (2026).}
+\bibentry{3}{V. Bui, M. Rosenfeld, \href{https://arxiv.org/abs/2512.03670}{\emph{There exist infinite cube-free words over any sequence of binary alphabets}}, arXiv:2512.03670.}
+\bibentry{4}{M. Rosenfeld, \href{https://arxiv.org/abs/2611.26768}{\emph{Avoiding squares over words with lists of size three}}, arXiv:2611.26768.}
+\bibentry{5}{M. Rosenfeld, \href{https://arxiv.org/abs/2104.09965}{\emph{Avoiding squares over words with lists of size three amongst four symbols}}, arXiv:2104.09965v2.}
+\bibentry{6}{H. Zhao, X. Zhu, \href{https://doi.org/10.1007/s00373-015-1652-0}{\emph{$(2+\varepsilon)$-nonrepetitive list colouring of paths}}, Graphs Combin.\ 32 (2016), 1635--1640.}
+\bibentry{7}{A. M. Shur, \href{https://doi.org/10.1007/s00224-013-9512-x}{\emph{Growth of power-free languages over large alphabets}}, Theory Comput.\ Syst.\ 54 (2014), 224--243.}
+\bibentry{8}{M. Rosenfeld, \href{https://arxiv.org/abs/2008.05192}{\emph{Lower-bounds on the growth of power-free languages over large alphabets}}, arXiv:2008.05192.}
+\bibentry{9}{V. Bui, M. Rosenfeld, \href{https://doi.org/10.4230/LIPIcs.MFCS.2025.32}{\emph{A proof of Shur's conjecture on the growth of power-free languages over large alphabets}}, MFCS 2025.}
+\bibentry{10}{M. Rosenfeld, \href{https://arxiv.org/abs/2006.09094}{\emph{Another approach to non-repetitive colorings of graphs of bounded degree}}, arXiv:2006.09094.}
+\bibentry{11}{I. M. Wanless, D. R. Wood, \href{https://arxiv.org/abs/2008.00775}{\emph{A general framework for hypergraph colouring}}, arXiv:2008.00775.}
+\bibentry{12}{M. Zhang, F. Dong, \href{https://arxiv.org/abs/2609.08540}{\emph{When chromatic polynomials coincide with list-color functions: a threshold linear in the maximum degree}}, arXiv:2609.08540.}
+\bibentry{13}{M. Zhang, F. Dong, \href{https://arxiv.org/abs/2608.19773}{\emph{Non-persistence of equality between chromatic polynomials and list-color functions}}, arXiv:2608.19773.}
+\bibentry{14}{Q. Peng, P. Wu, \href{https://doi.org/10.5281/zenodo.25021315}{\emph{Online pattern paintability: nonrepetitive, acyclic, star, and frugal colorings at arbitrary order}}, preprint (2026).}
+\bibentry{15}{B. Bosek, J. Grytczuk, B. Nayar, B. Zaleski, \href{https://doi.org/10.1007/s00026-021-00534-7}{\emph{Nonrepetitive list colorings of the integers}}, Ann.\ Comb.\ 25 (2021), 393--403.}
+\end{document}

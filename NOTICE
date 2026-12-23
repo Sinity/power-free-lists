@@ -1,0 +1,13 @@
+Power-free words from lists
+Author: Sinity
+
+The whole repository, including the paper, figures and scripts, is licensed under
+the Apache License, Version 2.0. See LICENSE.
+
+The author also makes the paper (paper/power-free-lists.tex and .pdf) available under the
+Creative Commons Attribution 4.0 International licence (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/. This is an additional permission;
+the Apache License applies to these files as well.
+
+The files in LargeLists/ contain definitions and lemmas taken from Sinity/square-free-large-lists
+(https://github.com/Sinity/square-free-large-lists), Apache License, Version 2.0.
