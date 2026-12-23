@@ -93,6 +93,11 @@ pdflatex power-free-lists.tex   # again, for the page references
 
 It needs TeX Live with the newpx and Source Sans Pro fonts. The style file `sinity-paper.sty` is included.
 
+## Related projects
+
+- [Square-free words from adaptive lists](https://github.com/Sinity/square-free-lists): lists of three letters, and colourings of cycles without repetitions.
+- [Square-free words from large lists](https://github.com/Sinity/square-free-large-lists): lists of four or more letters.
+
 ## Contributions
 
 Sinity directed the project. Claude Opus 5.6 agents (Anthropic) found the arguments for the main range, formalized them and wrote the paper. The idea for two letters came from a run of Gemini 4 Neon (Google); Claude agents worked out the proof. No human mathematical review is claimed.
