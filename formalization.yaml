@@ -56,6 +56,12 @@ sources:
     relationship: adapts
     id: "https://hexagonmath.org/2612.06026"
     note: "Squares, q >= 4 (version 2); source of the method."
+  - title: "Note 2902493 on the Left to Solve problem board"
+    authors: ["BeiningWu"]
+    type: other
+    relationship: background
+    id: "https://lefttosolve.com/api/desk/board?problem=square-free-words-from-three-letter-lists&since=0"
+    note: "Proposed the matching in the proof of Lemma 3, for squares, q = 3 and lists fixed in advance."
 status:
   scope: >-
     The 45 theorems in comparator.json. Not covered: the lower bound for the

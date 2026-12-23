@@ -1,8 +1,6 @@
 # Power-free words from lists
 
-[Paper (PDF)](paper/power-free-lists.pdf) · [Statements and definitions with proofs: `Check.lean`](Check.lean) · [Statements only: `Challenge.lean`](Challenge.lean) · [Hexagon 2612.06314](https://hexagonmath.org/2612.06314) · [Diderot](https://projectdiderot.com/papers/3f2b1170-5499-48db-b44b-83daf517c2d4)
-
-Diderot has version 5 of the paper, Hexagon version 3 until version 5 appears there.
+[Paper (PDF)](paper/power-free-lists.pdf) · [Statements and definitions with proofs: `Check.lean`](Check.lean) · [Statements only: `Challenge.lean`](Challenge.lean) · [Hexagon 2612.06314](https://hexagonmath.org/2612.06314) · [Diderot](https://projectdiderot.com/papers/64e90094-e10e-4dbc-b703-944ffbe1541b)
 
 A word is *cube-free* if no block stands three times in a row: `0010011` is cube-free, `01000` is not. Suppose that at every step someone offers a list of *q* letters, which may depend on everything written so far, and the next letter must come from the list. Which lists leave the fewest cube-free words?
 
@@ -66,7 +64,7 @@ The *exponent* of a word is its length divided by a period, so squares have expo
 
 **Not in Lean:** the lower bound for the list repetition threshold, which rests on the known values for one alphabet; Shur's formulas and numbers for the growth rates; the entries *q* = 6 and *q* = 20 of Table 7; the example with 360 and 408 at the end of Section 11; Lemma 19; and the counterexamples for *q* = 5 and lengths 13 and 14, which rest on two programs.
 
-The proof is in [`PowerFree/`](PowerFree/), about 14,400 lines; [`PowerFree.lean`](PowerFree.lean) lists which lemma of the paper is which Lean theorem. It uses only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry` and no `native_decide`. `Challenge.lean` has the statements of these four files, without proofs. General facts about words and trees are in [`LargeLists/`](LargeLists/), about 550 lines copied from [Square-free words from large lists](https://github.com/Sinity/square-free-large-lists), which treats squares. Version 3 of that paper, which this one cites, is available as a [PDF on GitHub](https://github.com/Sinity/square-free-large-lists/blob/a481e60/paper/square-free-large-lists.pdf) and on [Diderot](https://projectdiderot.com/papers/c1dbc040-bc50-4b15-840d-39f0f1301377); its Hexagon number is [2612.06026](https://hexagonmath.org/2612.06026).
+The proof is in [`PowerFree/`](PowerFree/), about 14,400 lines; [`PowerFree.lean`](PowerFree.lean) lists which lemma of the paper is which Lean theorem. It uses only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry` and no `native_decide`. `Challenge.lean` has the statements of these four files, without proofs. General facts about words and trees are in [`LargeLists/`](LargeLists/), about 550 lines copied from [Square-free words from large lists](https://github.com/Sinity/square-free-large-lists), which treats squares. Version 4 of that paper, which this one cites, is available as a [PDF on GitHub](https://github.com/Sinity/square-free-large-lists/blob/44e2f4e/paper/square-free-large-lists.pdf) and on [Diderot](https://projectdiderot.com/papers/ae825a03-7771-4c7f-b8ea-3f9a6f9efdac); its Hexagon number is [2612.06026](https://hexagonmath.org/2612.06026).
 
 ```sh
 lake exe cache get
@@ -75,7 +73,7 @@ export PATH="$(lean --print-prefix)/bin:$PATH"   # Comparator needs nanoda_bin f
 lake comparator --config comparator.json   # Challenge.lean against the proofs
 ```
 
-We built version 5 in an empty build directory, on our own machine. Only the three standard axioms occur. Comparator, NanoDa and con-ron accepted all 24 theorems that `comparator.json` listed in version 4; they were not run on version 5. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
+We built version 5, which has the same Lean files as version 6, in an empty build directory, on our own machine. Only the three standard axioms occur. Comparator, NanoDa and con-ron accepted all 24 theorems that `comparator.json` listed in version 4; they were not run on the later theorems. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
 
 ## Scripts
 

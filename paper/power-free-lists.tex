@@ -1,7 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage{sinity-paper}
 \hypersetup{pdftitle={Power-free words from lists}}
-\field{COMBINATORICS ON WORDS}\version{Version 5}\paperdate{23 December 2026}
+\field{COMBINATORICS ON WORDS}\version{Version 6}\paperdate{23 December 2026}
 \shorttitle{Power-free words from lists}\footlinks{}
 \newcommand{\lam}{\lambda}\newcommand{\ee}{\varepsilon}
 \newcommand{\ceil}[1]{\lceil#1\rceil}\newcommand{\floor}[1]{\lfloor#1\rfloor}
@@ -107,7 +107,7 @@ For example, let $q=3$ and $u=\word{01221}$. Then $S_3(u)=u$, and the letter \wo
 \stmt{LEMMA 3 (ONE VERTEX)} Let $u$ be good with $j+1$ letters to come. Let each fresh edge $u\to uz$ carry a fee $f(uz)\ge0$, which is $0$ if $uz$ is not good, with
 \begin{equation} F_j(S_q(u)y)+f(uz)\le F_j(So)\quad\text{for all letters $y$ of $S_q(u)$}, \tag{2} \end{equation}
 and let $f=0$ on other edges. Then $H_{j+1}(u)\le\sum_c(H_j(uc)-f(uc))$.
-\pf As in \cite[Lemma 2]{1}: $H_{j+1}(u)=\sum_yF_j(S_q(u)y)$ over $q$ letters containing those of $S_q(u)$. Match the offered letters with these, common letters with themselves. If $S_q(u)$ has $q$ letters, use (2). If not, $S_q(u)=u$, and the only new case is a letter $y$ of $u$ replaced by a letter $c$ outside $u$. Then $F_j(uy)\le F_j(uc)$ by Lemma~4, as $u$ has at most $q-1$ letters. \sq
+\pf As in \cite[Lemma 2]{1}; for squares, $q=3$ and lists fixed in advance BeiningWu proposed this matching~\cite{16}. $H_{j+1}(u)=\sum_yF_j(S_q(u)y)$ over $q$ letters containing those of $S_q(u)$. Match the offered letters with these, common letters with themselves. If $S_q(u)$ has $q$ letters, use (2). If not, $S_q(u)=u$, and the only new case is a letter $y$ of $u$ replaced by a letter $c$ outside $u$. Then $F_j(uy)\le F_j(uc)$ by Lemma~4, as $u$ has at most $q-1$ letters. \sq
 
 \vspace{4pt}
 Let $\Omega$ be the set of vertices $w$ that contain a power, while the parent of $w$ and $S_q(w)$ are good. Adding Lemma~3 over all good vertices gives
@@ -745,7 +745,7 @@ The README of the project says which independent checkers have accepted which st
 \textbf{Provenance.} Sinity selected and directed this research project. Claude agents found the argument for the main range, reviewed it and wrote this paper. The idea for two letters, with its first constants, came from a run of Gemini 4 Neon (Google). Claude agents worked out the proof from its scripts and checked it. No human mathematical review is claimed.
 
 \references
-\bibentry{1}{Sinity, \href{https://github.com/Sinity/square-free-large-lists}{\emph{Square-free words from large lists}}, version 3, on GitHub (2026); \href{https://hexagonmath.org/2612.06026}{Hexagon 2612.06026}.}
+\bibentry{1}{Sinity, \href{https://github.com/Sinity/square-free-large-lists}{\emph{Square-free words from large lists}}, version 4, on GitHub (2026); \href{https://hexagonmath.org/2612.06026}{Hexagon 2612.06026}.}
 \bibentry{2}{Sinity, \href{https://hexagonmath.org/2612.05606}{\emph{Square-free words from adaptive lists}}, Hexagon 2612.05606 (2026).}
 \bibentry{3}{V. Bui, M. Rosenfeld, \href{https://arxiv.org/abs/2512.03670}{\emph{There exist infinite cube-free words over any sequence of binary alphabets}}, arXiv:2512.03670.}
 \bibentry{4}{M. Rosenfeld, \href{https://arxiv.org/abs/2611.26768}{\emph{Avoiding squares over words with lists of size three}}, arXiv:2611.26768.}
@@ -760,4 +760,5 @@ The README of the project says which independent checkers have accepted which st
 \bibentry{13}{M. Zhang, F. Dong, \href{https://arxiv.org/abs/2608.19773}{\emph{Non-persistence of equality between chromatic polynomials and list-color functions}}, arXiv:2608.19773.}
 \bibentry{14}{Q. Peng, P. Wu, \href{https://doi.org/10.5281/zenodo.25021315}{\emph{Online pattern paintability: nonrepetitive, acyclic, star, and frugal colorings at arbitrary order}}, preprint (2026).}
 \bibentry{15}{B. Bosek, J. Grytczuk, B. Nayar, B. Zaleski, \href{https://doi.org/10.1007/s00026-021-00534-7}{\emph{Nonrepetitive list colorings of the integers}}, Ann.\ Comb.\ 25 (2021), 393--403.}
+\bibentry{16}{BeiningWu, note 2902493 of 19 December 2026 on the \href{https://lefttosolve.com/api/desk/board?problem=square-free-words-from-three-letter-lists&since=0}{desk} of the Left to Solve problem \href{https://lefttosolve.com/p/square-free-words-from-three-letter-lists}{\emph{Do identical three-letter lists minimize the number of square-free words?}}}
 \end{document}
