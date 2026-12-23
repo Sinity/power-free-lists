@@ -14,7 +14,8 @@ The definitions are those of `Check.lean`.
 * `five_thirds`, `eight_fifths`, `eight_fifths_plus`, `three_halves_plus`, `three_halves`,
   `seven_fifths_plus`: below exponent 2 constant lists do not always give the least number of words.
 * `fixed_lists_eq`, `power_free_eq`, `exponent_free_eq`, `exponent_plus_free_eq`: if one list is
-  fixed for each position, only equal lists attain the least number of words.
+  fixed for each position, only equal lists attain the least number of words, from the first length
+  at which a word is excluded. For `q = 2` the exponents here start at 4.
 * `growth`, `growth_nil`: the number of good continuations grows at least by a constant factor.
 * `long_words`: words of every length without exponents above `1 + 1/t` from lists of `q` letters,
   if `t + 2 √t ≤ q`.

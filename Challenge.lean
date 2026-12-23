@@ -16,16 +16,17 @@ words of length `n` can be written as over one fixed alphabet of `q` letters:
 * `power_free`, `cube_free`: words without `k`-th powers, for `k ≥ 3` and `q ≥ 3`, or `k ≥ 4` and
   `q = 2`;
 * `overlap_free`: overlap-free words, `q ≥ 3`;
-* `exponent_free`, `exponent_plus_free`: all exponents above 2 for `q ≥ 3`, and from 4 on for
+* `exponent_free`, `exponent_plus_free`: all exponents above 2 for `q ≥ 3`, and above 3 for
   `q = 2`;
-* `match_sequences`, `match_sequences_three`: a common generalization;
+* `match_sequences`, `match_sequences_three`: a common generalization, `q ≥ 3`;
 * `below`, `power_free_below`: the same when a word has already been written;
 * `fixed_lists`: one list for each position;
 * `constant`: equality if the same letters are offered every time;
 * `five_thirds`, `eight_fifths`, `eight_fifths_plus`, `three_halves_plus`, `three_halves`,
   `seven_fifths_plus`: below exponent 2 constant lists do not always give the least number of words.
 * `fixed_lists_eq`, `power_free_eq`, `exponent_free_eq`, `exponent_plus_free_eq`: if one list is
-  fixed for each position, only equal lists attain the least number of words.
+  fixed for each position, only equal lists attain the least number of words, from the first length
+  at which a word is excluded. For `q = 2` the exponents here start at 4.
 * `growth`, `growth_nil`: the number of good continuations grows at least by a constant factor.
 * `long_words`: words of every length without exponents above `1 + 1/t` from lists of `q` letters,
   if `t + 2 √t ≤ q`.
@@ -156,16 +157,16 @@ theorem overlap_free (q : ℕ) (hq : 3 ≤ q) (n : ℕ) (α : Type) (choices : L
       Set.ncard {w ∈ paths choices n | OverlapFree w} := by
   sorry
 
-/-- `β`-free words: `β > 2` for three or more letters, and `β ≥ 4` for two letters. -/
-theorem exponent_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 ∧ 4 ≤ β)
+/-- `β`-free words: `β > 2` for three or more letters, and `β > 3` for two letters. -/
+theorem exponent_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 ∧ 3 < β)
     (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentFree β w} ≤
       Set.ncard {w ∈ paths choices n | ExponentFree β w} := by
   sorry
 
-/-- `β⁺`-free words: `β ≥ 2` for three or more letters, and `β ≥ 4` for two letters. -/
-theorem exponent_plus_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q = 2 ∧ 4 ≤ β)
+/-- `β⁺`-free words: `β ≥ 2` for three or more letters, and `β ≥ 3` for two letters. -/
+theorem exponent_plus_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q = 2 ∧ 3 ≤ β)
     (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentPlusFree β w} ≤

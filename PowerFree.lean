@@ -9,6 +9,7 @@ public import PowerFree.ThreeHigh
 public import PowerFree.ThreeLow
 public import PowerFree.ThueMorse
 public import PowerFree.TwoLetters
+public import PowerFree.TwoLow
 
 /-!
 # Power-free words from lists
@@ -35,6 +36,11 @@ The statements are in `Check.lean` and `CheckMore.lean`. Lemma numbers are those
   `ThreeGrowth`, `LowSeq.growth`; the gaps: `ThreeGap`, `ThreeOld`, `ThreeReturn`
 * Lemma 10; two letters and all exponents from 4 on: `TwoLetters`, `Late.left_two`,
   `treeBound_two`, `ExponentSeq.treeBound_two`
+* Two letters, exponents from 3⁺ to below 4, with the constants of the Lean proof: the lost words
+  `TwoWords`, `TwoLoss`, `lossBound`; the programs `TwoRate`, `TwoNumbers`; growth `TwoGrowth`,
+  `slow_all`; Lemma 17, gaps: `TwoGaps`, `Class.gap_return`, `Class.gap_same`; Lemma 18, payers:
+  `TwoPayers`, `Late.turn`, `Class.treeBound`; the seven classes: `TwoNear`, `TwoClass1` to
+  `TwoClass7`; all exponents above 3: `TwoLow`, `treeBound_ceil_two`, `treeBound_floor_two`
 * Equality only for equal lists: `Equality`, `Rates.runLt`, `LowSeq.runLt`, `runLt_two`,
   `le_of_minimal`, `fixed_eq`; two letters: `ThueMorse`, `exists_good_run`, and
   `le_countFrom_below`

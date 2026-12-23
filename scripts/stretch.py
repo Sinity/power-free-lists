@@ -1,3 +1,4 @@
+import sys
 from fractions import Fraction as Fr
 from math import ceil,floor
 def good(w,c):
@@ -10,7 +11,14 @@ def good(w,c):
     return True
 tm=[bin(i).count('1')%2 for i in range(400)]
 m=bad=0
-for b,pl in [(4,0),(4,1),(Fr(17,4),0),(Fr(9,2),0),(Fr(9,2),1),(5,0),(5,1),(Fr(11,2),1),(6,0),(7,1)]:
+# (exponent, 1 for a plus); "python3 stretch.py below4" takes exponents between 3 and 4
+if 'below4' in sys.argv[1:]:
+    STRETCH=[(3,1),(Fr(28,9),0),(Fr(13,4),1),(Fr(10,3),0),(Fr(7,2),0),(Fr(7,2),1),(Fr(11,3),1),(Fr(15,4),1),(Fr(19,5),1),(Fr(35,9),1)]
+    STRICT=[(3,1),(Fr(13,4),1),(Fr(7,2),0),(Fr(7,2),1),(Fr(11,3),1),(Fr(15,4),1),(Fr(19,5),1)]
+else:
+    STRETCH=[(4,0),(4,1),(Fr(17,4),0),(Fr(9,2),0),(Fr(9,2),1),(5,0),(5,1),(Fr(11,2),1),(6,0),(7,1)]
+    STRICT=[(4,0),(4,1),(Fr(9,2),0),(5,0),(5,1),(6,0)]
+for b,pl in STRETCH:
     a=Fr(b)-1; c=(lambda p:floor(a*p)+1) if pl else (lambda p:ceil(a*p)); K=c(1)
     for i in range(1,330):
         if tm[i]==tm[i+1] and i<330:
@@ -29,7 +37,7 @@ def F(h,k,c,q):
     if k==0: return 1
     return sum(F(h+(a,),k-1,c,q) for a in range(q) if ok(h+(a,)))
 m=bad=0
-for b,pl in [(4,0),(4,1),(Fr(9,2),0),(5,0),(5,1),(6,0)]:
+for b,pl in STRICT:
     a=Fr(b)-1; c=(lambda p:floor(a*p)+1) if pl else (lambda p:ceil(a*p)); K=c(1)
     for i in range(1,K):
         for k in range(K-i,12):

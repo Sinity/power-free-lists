@@ -6,21 +6,27 @@ project:
     Let every vertex at depth less than n of a rooted tree have q children,
     joined to it by edges with distinct letters. Then at least as many
     root-to-leaf paths spell words without k-th powers as there are such words
-    of length n over q letters, for all k >= 3 and q >= 3, and for all k >= 4 if
-    q = 2. The same holds for overlap-free words and q >= 3. It holds for words
-    in which no factor has exponent at least beta, if q >= 3 and beta > 2, or
-    if q = 2 and beta >= 4; and for words in which no factor has exponent greater
-    than beta, if q >= 3 and beta >= 2, or if q = 2 and beta >= 4. It also holds for a more general kind of forbidden
-    repetition, given by the numbers of matches c(p) at distance p, under
-    growth conditions on c and if N does not divide c(N) for large N. Two of the
-    statements start from a given word.
-    Offering the same q letters at every vertex gives equality. If one list is
-    fixed for each position, only equal lists give equality, for the same
-    exponents. Further statements give a lower
-    bound for growth and counterexamples below exponent 2. The proof
-    compares each vertex with the constant tree through its last q different
-    letters, and pays for the powers this comparison misses with fees on edges
-    that write a new letter.
+    of length n over q letters, for all k >= 3 and q >= 3, and for all k >= 4
+    if q = 2. The same holds for overlap-free words and q >= 3. It holds for
+    words in which no factor has exponent at least beta, if q >= 3 and beta >
+    2, or if q = 2 and beta > 3; and for words in which no factor has exponent
+    greater than beta, if q >= 3 and beta >= 2, or if q = 2 and beta >= 3. For
+    q >= 3 it also holds for a more general kind of forbidden repetition,
+    given by the numbers of matches c(p) at distance p, under growth
+    conditions on c and if N does not divide c(N) for large N. Two of these
+    comparisons start from a given word that is itself allowed and has at most
+    q different letters. Offering the same q letters at every vertex gives
+    equality. If one list is fixed for each position, only equal lists give
+    equality, from the first length at which a word is excluded. This is
+    proved here for the same powers, exponents and numbers c(p), except that
+    for q = 2 the exponent beta must be at least 4. For lists that depend on
+    the earlier letters it is false; the paper has an example, which is not
+    formalized. Further statements give a lower bound for growth, words of
+    every length without exponents above 1 + 1/t if q >= t + 2 sqrt(t), and
+    counterexamples for six forbidden exponents below 2, with q = 3 or q = 4.
+    The proof compares each vertex with the constant tree through its last q
+    different letters, and pays for the powers this comparison misses with
+    fees on edges that write a new letter.
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
@@ -37,7 +43,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.06314"
-    note: "The paper of this project, also in paper/. Its Theorems 1 and 2 are formalized here, and also Theorem 3 above exponent 2 and parts of Theorem 5 and of Table 7."
+    note: "The paper of this project, also in paper/. Its Theorems 1 and 2 are formalized here, and also Theorem 3 (for q = 2 only from exponent 4 on) and parts of Theorem 5 and of Table 8."
   - title: "Square-free words from large lists"
     authors: ["Sinity"]
     type: paper
@@ -48,7 +54,8 @@ status:
   scope: >-
     The 24 theorems in comparator.json. Not covered: growth rates, random letters, the
     bounds on the list repetition threshold, infinite words and circular words
-    in Section 10; and the counterexamples for q = 5 in Section 11.
+    in Section 11; Theorem 3 for q = 2 and exponents between 3 and 4; and the
+    counterexamples for q = 5 in Section 12.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -69,8 +76,9 @@ fidelity:
     vertices at depth less than n must offer exactly q letters. Paths are
     lists. The Lean proof has the steps of the written proof, except for q = 3 and
     exponents between 2 and 3: there it uses other constants and rules for the
-    second payer, and no computer check. For k-th powers
-    its second payer takes the same words, with a simpler bound on the fees.
+    second payer, and no computer check. For q = 2 and exponents between 3 and
+    4 it has the plan of the written proof but coarser numbers, which Lean's
+    kernel computes. For k-th powers its second payer takes the same words, with a simpler bound on the fees.
 review:
   status: agent-reviewed
   reviewers: ["Anthropic Claude agents"]
@@ -86,7 +94,7 @@ alignment:
       lean: "Check.match_sequences_three"
       module: "Check"
       status: proved
-    - source: "paper, Theorem 1 after a given word (Section 14)"
+    - source: "paper, Theorem 1 after a given word (Section 15)"
       lean: "Check.below"
       module: "Check"
       status: proved
@@ -106,7 +114,7 @@ alignment:
       lean: "Check.cube_free"
       module: "Check"
       status: proved
-    - source: "paper, Theorem 2, k-th powers after a given word (Section 14)"
+    - source: "paper, Theorem 2, k-th powers after a given word (Section 15)"
       lean: "Check.power_free_below"
       module: "Check"
       status: proved
@@ -114,11 +122,11 @@ alignment:
       lean: "Check.overlap_free"
       module: "Check"
       status: proved
-    - source: "paper, Theorem 2, exponents at least beta: q >= 3, beta > 2; q = 2, beta >= 4"
+    - source: "paper, Theorem 2, exponents at least beta: q >= 3, beta > 2; q = 2, beta > 3"
       lean: "Check.exponent_free"
       module: "Check"
       status: proved
-    - source: "paper, Theorem 2, exponents greater than beta: q >= 3, beta >= 2; q = 2, beta >= 4"
+    - source: "paper, Theorem 2, exponents greater than beta: q >= 3, beta >= 2; q = 2, beta >= 3"
       lean: "Check.exponent_plus_free"
       module: "Check"
       status: proved
@@ -138,11 +146,11 @@ alignment:
       lean: "Check.exponent_plus_free_eq"
       module: "CheckMore"
       status: proved
-    - source: "paper, Section 10, growth after a word with a new last letter"
+    - source: "paper, Section 11, growth after a word with a new last letter"
       lean: "Check.growth"
       module: "CheckMore"
       status: proved
-    - source: "paper, Section 10, growth from the empty word"
+    - source: "paper, Section 11, growth from the empty word"
       lean: "Check.growth_nil"
       module: "CheckMore"
       status: proved
@@ -150,27 +158,27 @@ alignment:
       lean: "Check.long_words"
       module: "CheckMore"
       status: proved
-    - source: "paper, Table 7, exponent 5/3, q = 3"
+    - source: "paper, Table 8, exponent 5/3, q = 3"
       lean: "Check.five_thirds"
       module: "CheckMore"
       status: proved
-    - source: "paper, Table 7, exponent 8/5, q = 3"
+    - source: "paper, Table 8, exponent 8/5, q = 3"
       lean: "Check.eight_fifths"
       module: "CheckMore"
       status: proved
-    - source: "paper, Table 7, exponent 8/5+, q = 3"
+    - source: "paper, Table 8, exponent 8/5+, q = 3"
       lean: "Check.eight_fifths_plus"
       module: "CheckMore"
       status: proved
-    - source: "paper, Table 7, exponent 3/2+, q = 3"
+    - source: "paper, Table 8, exponent 3/2+, q = 3"
       lean: "Check.three_halves_plus"
       module: "CheckMore"
       status: proved
-    - source: "paper, Table 7, exponent 3/2, q = 4"
+    - source: "paper, Table 8, exponent 3/2, q = 4"
       lean: "Check.three_halves"
       module: "CheckMore"
       status: proved
-    - source: "paper, Table 7, exponent 7/5+, q = 4"
+    - source: "paper, Table 8, exponent 7/5+, q = 4"
       lean: "Check.seven_fifths_plus"
       module: "CheckMore"
       status: proved

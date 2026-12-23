@@ -14,9 +14,9 @@ words of length `n` can be written as over one fixed alphabet of `q` letters:
 * `power_free`, `cube_free`: words without `k`-th powers, for `k ≥ 3` and `q ≥ 3`, or `k ≥ 4` and
   `q = 2`;
 * `overlap_free`: overlap-free words, `q ≥ 3`;
-* `exponent_free`, `exponent_plus_free`: all exponents above 2 for `q ≥ 3`, and from 4 on for
+* `exponent_free`, `exponent_plus_free`: all exponents above 2 for `q ≥ 3`, and above 3 for
   `q = 2`;
-* `match_sequences`, `match_sequences_three`: a common generalization;
+* `match_sequences`, `match_sequences_three`: a common generalization, `q ≥ 3`;
 * `below`, `power_free_below`: the same when a word has already been written;
 * `fixed_lists`: one list for each position;
 * `constant`: equality if the same letters are offered every time.
@@ -251,7 +251,8 @@ theorem overlap_free (q : ℕ) (hq : 3 ≤ q) (n : ℕ) (α : Type) (choices : L
     omega
 
 private theorem trees_of_exponentSeq {a : ℝ} {c : ℕ → ℕ} (hc : PowerFree.ExponentSeq a c)
-    {q : ℕ} (hq : 3 ≤ q ∧ 1 ≤ a ∨ q = 2 ∧ 3 ≤ a) (n : ℕ) (α : Type)
+    {q : ℕ} (hq : 3 ≤ q ∧ 1 ≤ a ∨ q = 2 ∧ 2 ≤ a) (n : ℕ) (α : Type)
+    (h2 : q = 2 → PowerFree.TreeBound c (Fin 2) α)
     (h3 : a < 2 → PowerFree.TreeBound c (Fin 3) α) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ PowerFree.Good c w} ≤
@@ -267,10 +268,10 @@ private theorem trees_of_exponentSeq {a : ℝ} {c : ℕ → ℕ} (hc : PowerFree
       · exact h3 h2
       · exact hc.treeBound (Or.inr ⟨rfl, h2⟩)
     · exact hc.treeBound (Or.inl ⟨hq, ha⟩)
-  · exact hc.treeBound_two ha
+  · exact h2 rfl
 
-/-- `β`-free words: `β > 2` for three or more letters, and `β ≥ 4` for two letters. -/
-theorem exponent_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 ∧ 4 ≤ β)
+/-- `β`-free words: `β > 2` for three or more letters, and `β > 3` for two letters. -/
+theorem exponent_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 ∧ 3 < β)
     (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentFree β w} ≤
@@ -280,14 +281,18 @@ theorem exponent_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 �
   simp only [← PowerFree.good_ceil_iff (show 1 ≤ β by linarith)]
   refine trees_of_exponentSeq (PowerFree.exponentSeq_ceil (by linarith))
     (hq.imp (fun h => ⟨h.1, by linarith⟩) fun h => ⟨h.1, by linarith [h.2]⟩) n α
+    (fun h2 => PowerFree.treeBound_ceil_two (by
+      rcases hq with ⟨h3, -⟩ | ⟨-, h3⟩
+      · omega
+      · linarith))
     (fun h3 => ?_) choices h
   rcases le_or_gt β (5/2) with h4 | h4
   · exact PowerFree.treeBound_ceil_low (by linarith) (by linarith) (Fintype.card_fin 3)
   · exact PowerFree.treeBound_slope (PowerFree.slopeSeq_ceil (by linarith) h3.le)
       (Fintype.card_fin 3)
 
-/-- `β⁺`-free words: `β ≥ 2` for three or more letters, and `β ≥ 4` for two letters. -/
-theorem exponent_plus_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q = 2 ∧ 4 ≤ β)
+/-- `β⁺`-free words: `β ≥ 2` for three or more letters, and `β ≥ 3` for two letters. -/
+theorem exponent_plus_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q = 2 ∧ 3 ≤ β)
     (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentPlusFree β w} ≤
@@ -297,6 +302,10 @@ theorem exponent_plus_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q
   simp only [← PowerFree.good_floor_iff (show 1 ≤ β by linarith)]
   refine trees_of_exponentSeq (PowerFree.exponentSeq_floor (by linarith))
     (hq.imp (fun h => ⟨h.1, by linarith [h.2]⟩) fun h => ⟨h.1, by linarith [h.2]⟩) n α
+    (fun h2 => PowerFree.treeBound_floor_two (by
+      rcases hq with ⟨h3, -⟩ | ⟨-, h3⟩
+      · omega
+      · linarith))
     (fun h3 => ?_) choices h
   rcases lt_or_ge β (5/2) with h4 | h4
   · exact PowerFree.treeBound_floor_low (by linarith) (by linarith) (Fintype.card_fin 3)
