@@ -105,6 +105,14 @@ theorem Good.right {x w : List α} (h : Good c (x ++ w)) : Good c w :=
 theorem Good.left {w y : List α} (h : Good c (w ++ y)) : Good c w :=
   Good.infix (x := []) (y := y) (by simpa using h)
 
+/-- A good word with only one letter is not longer than `c 1`. -/
+theorem Good.length_le {w : List α} {a : α} (hw : Good c w) (h : ∀ x ∈ w, x = a) :
+    w.length ≤ c 1 := by
+  by_contra hn
+  refine hw 0 1 ⟨one_pos, by omega, fun i hi => ?_⟩
+  rw [List.getElem?_eq_getElem (by omega), List.getElem?_eq_getElem (by omega),
+    h _ (List.getElem_mem _), h _ (List.getElem_mem _)]
+
 theorem good_map {w : List α} {e : α → β} (he : ∀ a ∈ w, ∀ b ∈ w, e a = e b → a = b) :
     Good c (w.map e) ↔ Good c w := by
   refine forall_congr' fun s => forall_congr' fun p => not_congr ?_

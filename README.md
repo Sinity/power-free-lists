@@ -15,7 +15,7 @@ One step for cubes and *q* = 3, after `00`:
 
 A new letter helps at once, but it also hides part of the history from later letters. The proof shows that the help is always worth more. Below exponent 2 this is no longer true: Section 11 of the paper has counterexamples.
 
-The *exponent* of a word is its length divided by a period, so squares have exponent 2 and cubes 3. The paper proves the theorem for all exponents above 2 if *q* ≥ 3, and from 4 on also if *q* = 2. Lean has checked the part listed below. For *q* = 3 and exponents between 2 and 3 the proof uses a computer check; the other parts outside Lean are proved by hand.
+The *exponent* of a word is its length divided by a period, so squares have exponent 2 and cubes 3. The paper proves the theorem for all exponents above 2 if *q* ≥ 3, and from 4 on also if *q* = 2. Lean has checked all of this. For *q* = 3 and exponents between 2 and 3 the written proof uses a computer check; the Lean proof is a different one and needs none.
 
 ## What Lean checks
 
@@ -23,18 +23,18 @@ The *exponent* of a word is its length divided by a period, so squares have expo
 
 | Lean name | Statement |
 |---|---|
-| `Check.power_free`, `Check.cube_free` | *k*-th powers with *k* ≥ 3, and cubes; *q* ≥ 3 |
+| `Check.power_free`, `Check.cube_free` | *k*-th powers with *k* ≥ 3, and cubes, for *q* ≥ 3; *k*-th powers with *k* ≥ 4 for *q* = 2 |
 | `Check.power_free_below` | the same after a given word |
-| `Check.overlap_free` | overlap-free words; *q* ≥ 4 |
-| `Check.exponent_large`, `Check.exponent_plus_large` | no factor of exponent ≥ β (2 < β < 26/9), or > β (2 ≤ β < 26/9); *q* ≥ 4 |
-| `Check.exponent_three`, `Check.exponent_plus_three` | the same for 3 < β < 31/8 and 3 ≤ β < 31/8; *q* = 3 |
+| `Check.overlap_free` | overlap-free words; *q* ≥ 3 |
+| `Check.exponent_free` | no factor of exponent ≥ β: all β > 2 for *q* ≥ 3, β ≥ 4 for *q* = 2 |
+| `Check.exponent_plus_free` | no factor of exponent > β: all β ≥ 2 for *q* ≥ 3, β ≥ 4 for *q* = 2 |
 | `Check.match_sequences`, `Check.match_sequences_three` | Theorem 1 of the paper, for general forbidden repetitions |
 | `Check.below`, `Check.fixed_lists` | Theorem 1 after a given word, and for one list at each position |
 | `Check.constant` | offering the same letters every time gives equality |
 
-**Not in Lean:** the exponents just below an integer from 3 on, and lists of two letters (Section 7; both hand proofs); three letters with exponents between 2 and 3 (Section 8, a proof with a computer check); the short step from Theorem 1 to other exponents, such as 7/2 for *q* = 4, the theorem that only constant lists attain the minimum among lists fixed in advance, the consequences in Section 10, and the counterexamples in Section 11.
+**Not in Lean:** the theorem that only constant lists attain the minimum among lists fixed in advance, the consequences in Section 10, and the counterexamples in Section 11.
 
-The proof is in [`PowerFree/`](PowerFree/), about 3,600 lines; [`PowerFree.lean`](PowerFree.lean) lists which lemma of the paper is which Lean theorem. It uses only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry` and no `native_decide`. Comparator has confirmed that it proves the statements in `Challenge.lean`, and three kernels accept it: Lean's own, nanoda and con-ron. General facts about words and trees are in [`LargeLists/`](LargeLists/), about 550 lines copied from [Square-free words from large lists](https://github.com/Sinity/square-free-large-lists), which treats squares.
+The proof is in [`PowerFree/`](PowerFree/), about 8,800 lines; [`PowerFree.lean`](PowerFree.lean) lists which lemma of the paper is which Lean theorem. It uses only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry` and no `native_decide`. `Challenge.lean` has the same statements as `Check.lean`, without proofs. General facts about words and trees are in [`LargeLists/`](LargeLists/), about 550 lines copied from [Square-free words from large lists](https://github.com/Sinity/square-free-large-lists), which treats squares. Version 2 of that paper, which this one cites, is available as a [PDF on GitHub](https://github.com/Sinity/square-free-large-lists/blob/3d6fb55/paper/square-free-large-lists.pdf) and on [Diderot](https://projectdiderot.com/papers/0f5d39a9-69c3-46f3-a5d4-be5349991059); its Hexagon number is [2612.06026](https://hexagonmath.org/2612.06026).
 
 ```sh
 lake exe cache get
@@ -43,13 +43,13 @@ export PATH="$(lean --print-prefix)/bin:$PATH"   # Comparator needs nanoda_bin f
 lake comparator --config comparator.json   # Challenge.lean against Check.lean
 ```
 
-We ran the build and Comparator on a fresh clone of this repository. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
+We built the project from nothing in a new folder. Comparator and independent proof checkers have not been run on this version yet; the results will be added here. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
 
 ## Scripts
 
 No step of the Lean proof uses these. The Python files need only Python 3; the others need a C++ compiler.
 
-`scripts/three_letters.cc` is part of the written proof in Section 8. It compares fee and gap in all cases left there, in integer arithmetic, prints Table 4, and ends with exit code 0 only if every fee is smaller than its gap. It takes between two and three minutes:
+`scripts/three_letters.cc` is part of the written proof in Section 8, but not of the Lean proof. It compares fee and gap in all cases left there, in integer arithmetic, prints Table 4, and ends with exit code 0 only if every fee is smaller than its gap. It takes between two and three minutes:
 
 ```sh
 g++ -O2 -std=c++17 -o three_letters scripts/three_letters.cc && ./three_letters

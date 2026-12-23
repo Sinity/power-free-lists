@@ -1,6 +1,21 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Field.GeomSum
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.List.Infix
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Set.Card
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Tauto
 
 @[expose] public section
 
@@ -18,8 +33,12 @@ open scoped Classical
 
 theorem geom_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) (s : Finset ℕ) :
     ∑ i ∈ s, x^i ≤ 1/(1-x) := by
-  rw [one_div, ← tsum_geometric_of_lt_one h0 h1]
-  exact (summable_geometric_of_lt_one h0 h1).sum_le_tsum s (fun i _ => by positivity)
+  have h2 : 0 < 1 - x := by linarith
+  have h3 : ∀ n : ℕ, ∑ i ∈ range n, x^i ≤ 1/(1-x) := fun n => by
+    rw [geom_sum_eq h1.ne, ← neg_div_neg_eq, neg_sub, neg_sub]
+    exact div_le_div_of_nonneg_right (by linarith [pow_nonneg h0 n]) h2.le
+  obtain ⟨n, hn⟩ := s.exists_nat_subset_range
+  exact (sum_le_sum_of_subset_of_nonneg hn fun i _ _ => pow_nonneg h0 i).trans (h3 n)
 
 variable {α β : Type}
 

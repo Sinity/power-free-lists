@@ -1,6 +1,6 @@
 module
 
-public import Mathlib
+public import LargeLists.Words
 
 @[expose] public section
 
@@ -108,8 +108,8 @@ theorem path_below {h : List α} {u : List α} (hu : u.length ≤ h.length) :
       cases t with
       | nil => simp at h2
       | cons b t =>
-        simp only [List.length_append, List.length_cons, List.getElem?_append_right le_rfl,
-          Nat.sub_self, List.getElem?_cons_zero, Option.some.injEq] at h2
+        simp only [List.getElem?_append_right le_rfl, Nat.sub_self, List.getElem?_cons_zero,
+          Option.some.injEq] at h2
         exact ⟨t, by simp [h2]⟩
     · rintro ⟨t, rfl⟩
       exact ⟨⟨c :: t, by simp⟩, by simp⟩

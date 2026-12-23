@@ -1,5 +1,6 @@
 module
 
+public import PowerFree.Constants
 public import PowerFree.Main
 
 @[expose] public section
@@ -9,8 +10,9 @@ public import PowerFree.Main
 
 The numerical conditions hold for `q ≥ 4` with steps at least 1, and for `q = 3` with steps at
 least 2. An exponent `β` gives the match sequence `⌈(β-1) p⌉` if powers of exponent `β` are
-forbidden, and `⌊(β-1) p⌋ + 1` if only larger ones are. The number `N` can divide `c N` for
-large `N` only if `β` is an integer or just below one.
+forbidden, and `⌊(β-1) p⌋ + 1` if only larger ones are (`ExponentSeq`). The number `N` can divide
+`c N` for large `N` only if `β` is an integer or just below one; `ExponentSeq.longStep` gives the
+next values of `c` then.
 -/
 
 namespace PowerFree
@@ -57,10 +59,10 @@ theorem constants_large {q : ℕ} (hq : 4 ≤ q) : Constants q 1 (1/((q:ℝ) - 2
     rw [pow_one]
     change 0 ≤ x / ((1 - x) * (1 - q*x^2))
     exact div_nonneg h0.le (mul_nonneg (by linarith) (by linarith))
-  have hx6 : x^6 ≤ (125/5832)^2 := by
-    calc x^6 = (x^3)^2 := by ring
-      _ ≤ _ := pow_le_pow_left₀ (by positivity) hx3 2
-  have hB : feeBound q 1 x ≤ 405/728 + 2 * (125/5832)^2 := by
+  have hx4 : x^4 ≤ (25/324)^2 := by
+    calc x^4 = (x^2)^2 := by ring
+      _ ≤ _ := pow_le_pow_left₀ (by positivity) hx2 2
+  have hB : feeBound q 1 x ≤ 405/728 + 2 * (25/324)^2 := by
     unfold feeBound
     linarith
   have hB0 : 0 ≤ feeBound q 1 x := by
@@ -72,7 +74,37 @@ theorem constants_large {q : ℕ} (hq : 4 ≤ q) : Constants q 1 (1/((q:ℝ) - 2
   have h3 : x^3/(1-x) ≤ 125/4212 := by
     rw [div_le_iff₀ (by linarith)]
     linarith
-  refine ⟨h0, by linarith, ?_, show (q:ℝ) * x^2 < 1 by linarith, ?_, ?_⟩
+  -- `g` is the double geometric sum
+  obtain ⟨g, hg⟩ : ∃ g : ℝ, g = 1/((1 - x) * (1 - q*x^2)) := ⟨_, rfl⟩
+  have hpos : 0 < (1 - x) * (1 - q*x^2) := mul_pos (by linarith) (by linarith)
+  have hg1 : g ≤ 729/364 := by
+    rw [hg, div_le_iff₀ hpos]
+    have : (13/18:ℝ) * (56/81) ≤ (1-x) * (1 - q*x^2) :=
+      mul_le_mul (by linarith) (by linarith) (by norm_num) (by linarith)
+    linarith
+  have hfar : farRate q 1 2 x ≤ x * (365/182 - 583/364*x) := by
+    have h3 : farRate q 1 2 x = g - 1 - x - q*x^2 := by rw [farRate_two, hg, pow_one]
+    have h4 : g * ((1 - x) * (1 - q*x^2)) = 1 := by rw [hg, one_div_mul_cancel hpos.ne']
+    have h5 : (q:ℝ) * x^2 = x + 2/5 * x^2 := by
+      calc _ = q * x * x := by ring
+        _ = _ := by rw [hqx]; ring
+    rw [h5] at h3 h4
+    have h6 : 0 ≤ x + (x + 2/5*x^2) - x * (x + 2/5*x^2) := by nlinarith [pow_pos h0 2]
+    have h7 := mul_nonneg (sub_nonneg.mpr hg1) h6
+    have h8 : 0 < x^3 := by positivity
+    rw [h3]
+    linarith
+  have hκ : x^2 * feeRate q 1 x ≤ x * (225/1456) := by
+    calc _ = x * (x * feeRate q 1 x) := by ring
+      _ ≤ x * (5/18 * (405/728)) := mul_le_mul_of_nonneg_left
+          (mul_le_mul h1 hφ hφ0 (by norm_num)) h0.le
+      _ = _ := by norm_num
+  have hx3' : x^3/(1-x) ≤ x * (25/234) := by
+    rw [div_le_iff₀ (by linarith)]
+    calc x^3 = x * x^2 := by ring
+      _ ≤ x * (25/234 * (1-x)) := mul_le_mul_of_nonneg_left (by linarith) h0.le
+      _ = _ := by ring
+  refine ⟨h0, by linarith, ?_, show (q:ℝ) * x^2 < 1 by linarith, ?_, ?_, ?_, ?_⟩
   · rw [hinv, pow_one]
     have : x/(1-x) ≤ 2/5 := by
       rw [div_le_iff₀ (by linarith)]
@@ -80,7 +112,7 @@ theorem constants_large {q : ℕ} (hq : 4 ≤ q) : Constants q 1 (1/((q:ℝ) - 2
     linarith
   · have h4 : (1 + x^2) * feeRate q 1 x ≤ (1 + 25/324) * (405/728) :=
       mul_le_mul (by linarith) hφ hφ0 (by norm_num)
-    have h5 : x^1 * feeBound q 1 x ≤ 5/18 * (405/728 + 2 * (125/5832)^2) :=
+    have h5 : x^1 * feeBound q 1 x ≤ 5/18 * (405/728 + 2 * (25/324)^2) :=
       mul_le_mul (by linarith) hB hB0 (by norm_num)
     norm_num at h4 h5 ⊢
     linarith
@@ -88,17 +120,19 @@ theorem constants_large {q : ℕ} (hq : 4 ≤ q) : Constants q 1 (1/((q:ℝ) - 2
       mul_le_mul hx2 hφ hφ0 (by norm_num)
     norm_num at h4 hB ⊢
     linarith
+  · refine hfar.trans ?_
+    have h4 : x * (365/182 - 583/364*x) ≤ x * (365/182) :=
+      mul_le_mul_of_nonneg_left (by linarith) h0.le
+    linarith
+  · rw [pow_one]
+    refine hfar.trans (mul_le_mul_of_nonneg_left ?_ h0.le)
+    have h4 : (3:ℝ) ≤ ((q-1 : ℕ) : ℝ) := by exact_mod_cast (show 3 ≤ q - 1 by omega)
+    have h5 : 0 ≤ 1 - x^2 * feeRate q 1 x - (x + x^3/(1-x)) := by linarith
+    have h6 := mul_le_mul_of_nonneg_right h4 h5
+    linarith
 
 theorem constants_three : Constants 3 2 (2/5) := by
-  constructor <;> norm_num [feeBound, feeRate]
-
-theorem treeBound_large (hc : MatchSeq c 1) {q : ℕ} [NeZero q] (hq : 4 ≤ q)
-    (hd : ∀ N, c (q - 1) + (q - 1) ≤ N → ¬ N ∣ c N) : TreeBound c (Fin q) α :=
-  treeBound_of_not_dvd hc (by simpa using constants_large hq) (by simp; omega) (by simpa using hd)
-
-theorem treeBound_three (hc : MatchSeq c 2) (hd : ∀ N, c 2 + 2 ≤ N → ¬ N ∣ c N) :
-    TreeBound c (Fin 3) α :=
-  treeBound_of_not_dvd hc (by simpa using constants_three) (by simp) (by simpa using hd)
+  constructor <;> norm_num [feeBound, feeRate, farRate_two]
 
 /-! ## Counting paths -/
 
@@ -238,90 +272,134 @@ theorem good_overlap_iff {w : List α} :
 
 /-! ## Match sequences of exponents -/
 
-theorem matchSeq_ceil {a : ℝ} (hμ : 1 ≤ μ) (h1 : 1 < a) (h2 : (μ:ℝ) ≤ a) :
-    MatchSeq (fun p => ⌈a*p⌉₊) μ := by
-  refine ⟨hμ, ?_, fun p _ => ?_⟩
+/-- What happens after a number `N` that divides `c N`: the next number divides `c (N+1)` too, or
+`c (N+2) + 1` is a multiple of `N + 2`, and the step after it is not one of the smallest. -/
+def LongStep (c : ℕ → ℕ) (μ N : ℕ) : Prop :=
+  (N+1) ∣ c (N+1) ∨ (N+2) ∣ c (N+2) + 1 ∧ c (N+2) + (μ+1) ≤ c (N+3)
+
+/-- The match sequences of the exponent `a + 1`: the values are `a p` rounded up, or the next
+integer above `a p`. -/
+structure ExponentSeq (a : ℝ) (c : ℕ → ℕ) : Prop where
+  two_le : 2 ≤ c 1
+  le : ∀ p : ℕ, a*p ≤ c p
+  le_add_one : ∀ p : ℕ, (c p : ℝ) ≤ a*p + 1
+  step : ∀ m p : ℕ, (m:ℝ) ≤ a → c p + m ≤ c (p+1)
+  step_le : ∀ m p : ℕ, a ≤ m → c (p+1) ≤ c p + m
+
+theorem exponentSeq_ceil {a : ℝ} (ha : 1 < a) : ExponentSeq a (fun p => ⌈a*p⌉₊) := by
+  have h0 : ∀ p : ℕ, 0 ≤ a*p := fun p => mul_nonneg (by linarith) (Nat.cast_nonneg p)
+  refine ⟨?_, fun p => Nat.le_ceil _, fun p => (Nat.ceil_lt_add_one (h0 p)).le, fun m p h => ?_,
+    fun m p h => ?_⟩
   · have : 1 < ⌈a*(1:ℕ)⌉₊ := by
       rw [Nat.lt_ceil]
-      simpa using h1
+      simpa using ha
     exact this
-  · rw [← Nat.ceil_add_natCast (mul_nonneg (by linarith) (Nat.cast_nonneg p))]
+  · rw [← Nat.ceil_add_natCast (h0 p)]
+    apply Nat.ceil_mono
+    push_cast
+    linarith
+  · rw [← Nat.ceil_add_natCast (h0 p)]
     apply Nat.ceil_mono
     push_cast
     linarith
 
-theorem matchSeq_floor {a : ℝ} (hμ : 1 ≤ μ) (h1 : 1 ≤ a) (h2 : (μ:ℝ) ≤ a) :
-    MatchSeq (fun p => ⌊a*p⌋₊ + 1) μ := by
-  refine ⟨hμ, ?_, fun p _ => ?_⟩
+theorem exponentSeq_floor {a : ℝ} (ha : 1 ≤ a) : ExponentSeq a (fun p => ⌊a*p⌋₊ + 1) := by
+  have h0 : ∀ p : ℕ, 0 ≤ a*p := fun p => mul_nonneg (by linarith) (Nat.cast_nonneg p)
+  refine ⟨?_, fun p => ?_, fun p => ?_, fun m p h => ?_, fun m p h => ?_⟩
   · have : 1 ≤ ⌊a*(1:ℕ)⌋₊ := by
       apply Nat.le_floor
-      simpa using h1
+      simpa using ha
     omega
-  · have : ⌊a*p⌋₊ + μ ≤ ⌊a*(p+1:ℕ)⌋₊ := by
-      rw [← Nat.floor_add_natCast (mul_nonneg (by linarith) (Nat.cast_nonneg p))]
+  · push_cast
+    exact (Nat.lt_floor_add_one _).le
+  · have := Nat.floor_le (h0 p)
+    push_cast
+    linarith
+  · have : ⌊a*p⌋₊ + m ≤ ⌊a*(p+1:ℕ)⌋₊ := by
+      rw [← Nat.floor_add_natCast (h0 p)]
+      apply Nat.floor_mono
+      push_cast
+      linarith
+    omega
+  · have : ⌊a*(p+1:ℕ)⌋₊ ≤ ⌊a*p⌋₊ + m := by
+      rw [← Nat.floor_add_natCast (h0 p)]
       apply Nat.floor_mono
       push_cast
       linarith
     omega
 
-/-- For `q ≥ 4` and slope below `17/9` no large `N` divides `c N`. -/
-theorem not_dvd_large {a : ℝ} {q N : ℕ} (hc : MatchSeq c μ) (hq : 4 ≤ q) (ha : a < 17/9)
-    (h1 : ∀ p : ℕ, a*p ≤ c p) (h2 : ∀ p : ℕ, (c p : ℝ) ≤ a*p + 1)
-    (hN : c (q-1) + (q-1) ≤ N) : ¬ N ∣ c N := by
-  rintro ⟨t, ht⟩
-  have h3 := hc.lt (show 1 ≤ N by omega)
-  have h4 := hc.add_sub_le (show 1 ≤ 3 by omega) (show 3 ≤ q-1 by omega)
-  have h5 := hc.lt (show 1 ≤ 3 by omega)
-  have h6 : 2 ≤ t := by
-    by_contra hn
-    have := Nat.mul_le_mul_left N (show t ≤ 1 by omega)
+theorem exponentSeq_mul {m : ℕ} (hm : 2 ≤ m) : ExponentSeq m (fun p => m * p) := by
+  refine ⟨by simpa using hm, fun p => by push_cast; exact le_rfl, fun p => by push_cast; linarith,
+    fun n p h => ?_, fun n p h => ?_⟩
+  · have : n ≤ m := by exact_mod_cast h
+    rw [Nat.mul_succ]
     omega
-  have h7 : N * 2 ≤ c N := ht ▸ Nat.mul_le_mul_left N h6
-  have h8 : (N:ℝ) * 2 ≤ a*N + 1 := le_trans (by exact_mod_cast h7) (h2 N)
-  have h9 : N < 9 := by
-    by_contra hn
-    have : (9:ℝ) ≤ N := by exact_mod_cast Nat.le_of_not_lt hn
-    nlinarith
-  have h10 : (7:ℝ) ≤ N := by exact_mod_cast (show 7 ≤ N by omega)
-  have h11 : 13/7 ≤ a := by nlinarith
-  have h12 : (5:ℝ) < c 3 := lt_of_lt_of_le (by push_cast; linarith) (h1 3)
-  have h13 : 5 < c 3 := by exact_mod_cast h12
-  omega
-
-/-- For `q = 3` and slope below `23/8` no large `N` divides `c N`. -/
-theorem not_dvd_three {a : ℝ} {N : ℕ} (ha : a < 23/8)
-    (h0 : ∀ p, 1 ≤ p → 2*p < c p) (h1 : ∀ p : ℕ, a*p ≤ c p) (h2 : ∀ p : ℕ, (c p : ℝ) ≤ a*p + 1)
-    (hN : c 2 + 2 ≤ N) : ¬ N ∣ c N := by
-  rintro ⟨t, ht⟩
-  have h3 := h0 N (by omega)
-  have h5 := h0 2 (by omega)
-  have h6 : 3 ≤ t := by
-    by_contra hn
-    have := Nat.mul_le_mul_left N (show t ≤ 2 by omega)
+  · have : m ≤ n := by exact_mod_cast h
+    rw [Nat.mul_succ]
     omega
-  have h7 : N * 3 ≤ c N := ht ▸ Nat.mul_le_mul_left N h6
-  have h8 : (N:ℝ) * 3 ≤ a*N + 1 := le_trans (by exact_mod_cast h7) (h2 N)
-  have h9 : N < 8 := by
-    by_contra hn
-    have : (8:ℝ) ≤ N := by exact_mod_cast Nat.le_of_not_lt hn
-    nlinarith
-  have h10 : (7:ℝ) ≤ N := by exact_mod_cast (show 7 ≤ N by omega)
-  have h11 : 20/7 ≤ a := by nlinarith
-  have h12 : (5:ℝ) < c 2 := lt_of_lt_of_le (by push_cast; linarith) (h1 2)
-  have h13 : 5 < c 2 := by exact_mod_cast h12
-  omega
 
-theorem ceil_le_add_one {a : ℝ} (ha : 0 ≤ a) (p : ℕ) : (⌈a*p⌉₊ : ℝ) ≤ a*p + 1 :=
-  (Nat.ceil_lt_add_one (mul_nonneg ha (Nat.cast_nonneg p))).le
+theorem ExponentSeq.matchSeq {a : ℝ} (h : ExponentSeq a c) (hμ : 1 ≤ μ) (ha : (μ:ℝ) ≤ a) :
+    MatchSeq c μ :=
+  ⟨hμ, h.two_le, fun p _ => h.step μ p ha⟩
 
-theorem le_floor_add_one (a : ℝ) (p : ℕ) : a*p ≤ ((⌊a*p⌋₊ + 1 : ℕ) : ℝ) := by
-  push_cast
-  exact (Nat.lt_floor_add_one _).le
-
-theorem floor_add_one_le {a : ℝ} (ha : 0 ≤ a) (p : ℕ) :
-    ((⌊a*p⌋₊ + 1 : ℕ) : ℝ) ≤ a*p + 1 := by
-  have := Nat.floor_le (mul_nonneg ha (Nat.cast_nonneg (α := ℝ) p))
-  push_cast
+/-- If `c N = m N`, then `c p` is at least `m p` for `p < N`, and at least `m p - 1` for
+`p < 2 N`. -/
+theorem ExponentSeq.mul_lt {a : ℝ} (h : ExponentSeq a c) {N m p t : ℕ} (hN : c N = m * N)
+    (hp : p < t * N) : m * p < c p + t := by
+  by_contra hn
+  have h1 : (c p : ℝ) + t ≤ m * p := by exact_mod_cast Nat.le_of_not_lt hn
+  have h2 : (m:ℝ) * N ≤ a*N + 1 := by
+    have := h.le_add_one N
+    rw [hN] at this
+    exact_mod_cast this
+  have h3 : (p:ℝ) < t * N := by exact_mod_cast hp
+  have h4 := mul_le_mul_of_nonneg_right ((h.le p).trans (le_sub_iff_add_le.mpr h1))
+    (Nat.cast_nonneg (α := ℝ) N)
+  have h5 := mul_le_mul_of_nonneg_left h2 (Nat.cast_nonneg (α := ℝ) p)
   linarith
+
+theorem ExponentSeq.longStep {a : ℝ} (h : ExponentSeq a c) (hμ : 1 ≤ μ) (ha : (μ:ℝ) ≤ a) {N : ℕ}
+    (hN : 4 ≤ N) (hd : N ∣ c N) : (∀ p < N, 2 * p ≤ c p) ∧ LongStep c μ N := by
+  obtain ⟨m, hm⟩ := hd
+  have hm' : c N = m * N := by rw [hm, Nat.mul_comm]
+  have hlt := (h.matchSeq hμ ha).lt (show 1 ≤ N by omega)
+  have h2 : 2 ≤ m := by
+    by_contra hn
+    have := Nat.mul_le_mul_right N (show m ≤ 1 by omega)
+    omega
+  have hN0 : (0:ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have ham : a ≤ m := by
+    have := h.le N
+    rw [hm'] at this
+    push_cast at this
+    exact le_of_mul_le_mul_right this hN0
+  constructor
+  · intro p hp
+    have h3 := h.mul_lt (t := 1) (p := p) hm' (by omega)
+    have h4 := Nat.mul_le_mul_right p h2
+    omega
+  have s1 := h.step_le m N ham
+  have k1 := h.mul_lt (t := 2) (p := N+1) hm' (by omega)
+  by_cases e : c (N+1) = m * (N+1)
+  · exact Or.inl ⟨m, by rw [e, Nat.mul_comm]⟩
+  right
+  have h3 : μ + 1 ≤ m := by
+    have h4 : c (N+1) < m * (N+1) := by
+      rw [Nat.mul_succ] at e ⊢
+      omega
+    have h5 := h.le (N+1)
+    have h6 : (c (N+1) : ℝ) < m * (N+1 : ℕ) := by exact_mod_cast h4
+    have h7 : a < m := lt_of_mul_lt_mul_right (h5.trans_lt h6) (Nat.cast_nonneg _)
+    exact_mod_cast ha.trans_lt h7
+  have s2 := h.step_le m (N+1) ham
+  have k2 := h.mul_lt (t := 2) (p := N+2) hm' (by omega)
+  have k3 := h.mul_lt (t := 2) (p := N+3) hm' (by omega)
+  rw [show N + 1 + 1 = N + 2 from rfl] at s2
+  have h4 : c (N+2) + 1 = m * (N+2) := by
+    simp only [Nat.mul_add, Nat.mul_one] at e k1 k2 ⊢
+    omega
+  refine ⟨⟨m, by rw [h4, Nat.mul_comm]⟩, ?_⟩
+  have h5 : m * (N+3) = m * (N+2) + m := Nat.mul_succ m (N+2)
+  omega
 
 end PowerFree

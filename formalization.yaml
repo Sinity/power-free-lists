@@ -6,14 +6,14 @@ project:
     Let every vertex at depth less than n of a rooted tree have q children,
     joined to it by edges with distinct letters. Then at least as many
     root-to-leaf paths spell words without k-th powers as there are such words
-    of length n over q letters, for all k >= 3 and q >= 3. The same holds for
-    overlap-free words and q >= 4. It holds for words in which no factor has
-    exponent at least beta, if q >= 4 and 2 < beta < 26/9, or if q = 3 and
-    3 < beta < 31/8; and for words in which no factor has exponent greater
-    than beta, if q >= 4 and 2 <= beta < 26/9, or if q = 3 and
-    3 <= beta < 31/8. It also holds for a more general kind of forbidden
+    of length n over q letters, for all k >= 3 and q >= 3, and for all k >= 4 if
+    q = 2. The same holds for overlap-free words and q >= 3. It holds for words
+    in which no factor has exponent at least beta, if q >= 3 and beta > 2, or
+    if q = 2 and beta >= 4; and for words in which no factor has exponent greater
+    than beta, if q >= 3 and beta >= 2, or if q = 2 and beta >= 4. It also holds for a more general kind of forbidden
     repetition, given by the numbers of matches c(p) at distance p, under
-    growth conditions on c and if N does not divide c(N) for large N. Two of the statements start from a given word.
+    growth conditions on c and if N does not divide c(N) for large N. Two of the
+    statements start from a given word.
     Offering the same q letters at every vertex gives equality. The proof
     compares each vertex with the constant tree through its last q different
     letters, and pays for the powers this comparison misses with fees on edges
@@ -24,7 +24,7 @@ project:
 related_formalizations:
   - id: "https://github.com/Sinity/square-free-large-lists"
     relationship: adapts
-    note: "The case of squares, q >= 5. The files in LargeLists/ are copied from it; the method of fees is the same."
+    note: "The case of squares. The files in LargeLists/ are copied from its part for q >= 5; the method of fees is the same."
 classification:
   arxiv: ["math.CO", "cs.FL", "cs.DM"]
   msc2020: ["68R15", "05A16", "68V15"]
@@ -34,19 +34,16 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.06314"
-    note: "The paper of this project, also in paper/. Its Theorem 1, and its Theorem 2 for k-th powers with k >= 3 and q >= 3, are formalized here."
+    note: "The paper of this project, also in paper/. Its Theorems 1 and 2 are formalized here."
   - title: "Square-free words from large lists"
     authors: ["Sinity"]
     type: paper
     relationship: adapts
     id: "https://hexagonmath.org/2612.06026"
-    note: "Squares, q >= 5; source of the method."
+    note: "Squares, q >= 4 (version 2); source of the method."
 status:
   scope: >-
-    The thirteen theorems in comparator.json. Not covered: Theorem 2 for the
-    exponents just below an integer that Theorem 1 leaves out, the step from
-    Theorem 1 to exponents above 26/9 (q >= 4) or 31/8 (q = 3), the cases of
-    Sections 7 and 8 (q = 2, and q = 3 with exponents between 2 and 3), the theorem on
+    The eleven theorems in comparator.json. Not covered: the theorem on
     equality for lists fixed in advance, the consequences in Section 10 and the
     counterexamples in Section 11.
   sorry_count: 0
@@ -60,14 +57,16 @@ automation:
       tool_setup: >-
         Claude Opus 5.6 agents found the argument for the main range, reviewed
         it, wrote the Lean proof, the programs and the paper. The idea for two
-        letters (Section 7, not in Lean) came from a run of Gemini 4 Neon.
+        letters (Section 7) came from a run of Gemini 4 Neon.
       prompting_notes: "Extend the comparison of lists for square-free words to higher powers, and formalize the proof."
   spend_usd: "Subscription usage, cost not separately measured."
 fidelity:
   divergences: >-
     Trees are given by a function from prefixes to finite sets of letters;
     vertices at depth less than n must offer exactly q letters. Paths are
-    lists. The Lean proof has the steps of the written proof. For k-th powers
+    lists. The Lean proof has the steps of the written proof, except for q = 3 and
+    exponents between 2 and 3: there it uses other constants and rules for the
+    second payer, and no computer check. For k-th powers
     its second payer takes the same words, with a simpler bound on the fees.
 review:
   status: agent-reviewed
@@ -96,7 +95,7 @@ alignment:
       lean: "Check.constant"
       module: "Check"
       status: proved
-    - source: "paper, Theorem 2, k-th powers, q >= 3"
+    - source: "paper, Theorem 2, k-th powers, q >= 3 and k >= 3, or q = 2 and k >= 4"
       lean: "Check.power_free"
       module: "Check"
       status: proved
@@ -108,24 +107,16 @@ alignment:
       lean: "Check.power_free_below"
       module: "Check"
       status: proved
-    - source: "paper, after Theorem 1, overlaps, q >= 4"
+    - source: "paper, Theorem 2, overlaps, q >= 3"
       lean: "Check.overlap_free"
       module: "Check"
       status: proved
-    - source: "paper, after Theorem 1, exponents at least beta, q >= 4"
-      lean: "Check.exponent_large"
+    - source: "paper, Theorem 2, exponents at least beta: q >= 3, beta > 2; q = 2, beta >= 4"
+      lean: "Check.exponent_free"
       module: "Check"
       status: proved
-    - source: "paper, after Theorem 1, exponents greater than beta, q >= 4"
-      lean: "Check.exponent_plus_large"
-      module: "Check"
-      status: proved
-    - source: "paper, after Theorem 1, exponents at least beta, q = 3"
-      lean: "Check.exponent_three"
-      module: "Check"
-      status: proved
-    - source: "paper, after Theorem 1, exponents greater than beta, q = 3"
-      lean: "Check.exponent_plus_three"
+    - source: "paper, Theorem 2, exponents greater than beta: q >= 3, beta >= 2; q = 2, beta >= 4"
+      lean: "Check.exponent_plus_free"
       module: "Check"
       status: proved
 acknowledgements: "Matthieu Rosenfeld, whose questions started this work, and the Lean and Mathlib communities."

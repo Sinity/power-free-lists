@@ -1,6 +1,7 @@
 module
 
-public import Mathlib
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Set.Card
 
 @[expose] public section
 
@@ -11,10 +12,11 @@ Suppose that every step offers a list of `q` letters, which may depend on the wh
 far, and the next letter must come from it. The theorems say that at least as many power-free
 words of length `n` can be written as over one fixed alphabet of `q` letters:
 
-* `power_free`, `cube_free`: words without `k`-th powers, `k ≥ 3`, `q ≥ 3`;
-* `overlap_free`: overlap-free words, `q ≥ 4`;
-* `exponent_large`, `exponent_plus_large`: exponents between 2 and `26/9`, `q ≥ 4`;
-* `exponent_three`, `exponent_plus_three`: exponents between 3 and `31/8`, `q = 3`;
+* `power_free`, `cube_free`: words without `k`-th powers, for `k ≥ 3` and `q ≥ 3`, or `k ≥ 4` and
+  `q = 2`;
+* `overlap_free`: overlap-free words, `q ≥ 3`;
+* `exponent_free`, `exponent_plus_free`: all exponents above 2 for `q ≥ 3`, and from 4 on for
+  `q = 2`;
 * `match_sequences`, `match_sequences_three`: a common generalization;
 * `below`, `power_free_below`: the same when a word has already been written;
 * `fixed_lists`: one list for each position;
@@ -114,8 +116,8 @@ theorem constant (c : ℕ → ℕ) (n : ℕ) (α : Type) (A : Finset α) :
 
 /-! ## Powers -/
 
-/-- Words without `k`-th powers, three or more letters. -/
-theorem power_free (k : ℕ) (hk : 3 ≤ k) (q : ℕ) (hq : 3 ≤ q) (n : ℕ) (α : Type)
+/-- Words without `k`-th powers: `k ≥ 3` for three or more letters, `k ≥ 4` for two letters. -/
+theorem power_free (k q : ℕ) (hq : 3 ≤ q ∧ 3 ≤ k ∨ q = 2 ∧ 4 ≤ k) (n : ℕ) (α : Type)
     (choices : List α → Finset α) (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ KthPowerFree k w} ≤
       Set.ncard {w ∈ paths choices n | KthPowerFree k w} := by
@@ -129,7 +131,7 @@ theorem cube_free (q : ℕ) (hq : 3 ≤ q) (n : ℕ) (α : Type)
   sorry
 
 /-- After a word `u` without `k`-th powers and with at most `q` different letters. -/
-theorem power_free_below (k : ℕ) (hk : 3 ≤ k) (q : ℕ) (hq : 3 ≤ q) (l : ℕ) (α : Type)
+theorem power_free_below (k q : ℕ) (hq : 3 ≤ q ∧ 3 ≤ k ∨ q = 2 ∧ 4 ≤ k) (l : ℕ) (α : Type)
     (choices : List α → Finset α) (u : List α) (hu : KthPowerFree k u)
     (e : α → Fin q) (he : ∀ a ∈ u, ∀ b ∈ u, e a = e b → a = b)
     (h : ∀ v : List α, v.length < l → (choices (u ++ v)).card = q) :
@@ -139,42 +141,26 @@ theorem power_free_below (k : ℕ) (hk : 3 ≤ k) (q : ℕ) (hq : 3 ≤ q) (l : 
 
 /-! ## Overlaps and exponents -/
 
-/-- Overlap-free words, four or more letters. -/
-theorem overlap_free (q : ℕ) (hq : 4 ≤ q) (n : ℕ) (α : Type) (choices : List α → Finset α)
+/-- Overlap-free words, three or more letters. -/
+theorem overlap_free (q : ℕ) (hq : 3 ≤ q) (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ OverlapFree w} ≤
       Set.ncard {w ∈ paths choices n | OverlapFree w} := by
   sorry
 
-/-- Exponents `2 < β < 26/9`, four or more letters. -/
-theorem exponent_large (β : ℝ) (h2 : 2 < β) (hβ : β < 26/9) (q : ℕ) (hq : 4 ≤ q)
+/-- `β`-free words: `β > 2` for three or more letters, and `β ≥ 4` for two letters. -/
+theorem exponent_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 ∧ 4 ≤ β)
     (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentFree β w} ≤
       Set.ncard {w ∈ paths choices n | ExponentFree β w} := by
   sorry
 
-/-- Exponents `2⁺ ≤ β⁺ < 26/9`, four or more letters. -/
-theorem exponent_plus_large (β : ℝ) (h2 : 2 ≤ β) (hβ : β < 26/9) (q : ℕ) (hq : 4 ≤ q)
+/-- `β⁺`-free words: `β ≥ 2` for three or more letters, and `β ≥ 4` for two letters. -/
+theorem exponent_plus_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q = 2 ∧ 4 ≤ β)
     (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentPlusFree β w} ≤
-      Set.ncard {w ∈ paths choices n | ExponentPlusFree β w} := by
-  sorry
-
-/-- Exponents `3 < β < 31/8`, three letters. -/
-theorem exponent_three (β : ℝ) (h3 : 3 < β) (hβ : β < 31/8)
-    (n : ℕ) (α : Type) (choices : List α → Finset α)
-    (h : ∀ u : List α, u.length < n → (choices u).card = 3) :
-    Set.ncard {w : List (Fin 3) | w.length = n ∧ ExponentFree β w} ≤
-      Set.ncard {w ∈ paths choices n | ExponentFree β w} := by
-  sorry
-
-/-- Exponents `3⁺ ≤ β⁺ < 31/8`, three letters. -/
-theorem exponent_plus_three (β : ℝ) (h3 : 3 ≤ β) (hβ : β < 31/8)
-    (n : ℕ) (α : Type) (choices : List α → Finset α)
-    (h : ∀ u : List α, u.length < n → (choices u).card = 3) :
-    Set.ncard {w : List (Fin 3) | w.length = n ∧ ExponentPlusFree β w} ≤
       Set.ncard {w ∈ paths choices n | ExponentPlusFree β w} := by
   sorry
 

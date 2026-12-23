@@ -2,23 +2,34 @@ module
 
 public import PowerFree.Exponents
 public import PowerFree.Integral
+public import PowerFree.ThreeHigh
+public import PowerFree.ThreeLow
+public import PowerFree.TwoLetters
 
 /-!
 # Power-free words from lists
 
 The statements are in `Check.lean`. Lemma numbers are those of the paper.
 
-* Lemma 1, growth: `Growth`, `W_ratio`
+* Lemma 1, growth: `Growth`, `W_lower`, `W_step_run`; its constants: `Constants`,
+  `Constants.rates`
 * Lemma 2, lower bound after a given word: `Growth`, `F_lower`, `lower_snoc`
 * Lemma 3, one vertex: `Vertex`, `vertex`
 * The first payer and its fee: `Vertex`, `exists_dec`, `first_le`
 * Lemma 4, a letter of `S`: `Gap`, `gap_old`
-* Lemma 5, the letter `o` comes back: `Gap`, `gap_return`
-* Sum over the tree; Theorem 1: `Main`, `account`, `treeBound_of_not_dvd`
-* Lemma 6, one last new letter; Lemma 7(a), long words: `Long`,
-  `gap_return_marked`, `gap_return_twice`
-* Lemma 8, the second payer; Theorem 2 for `k`-th powers: `SecondPayer`,
-  `second_le`, `treeBound_mul`
-* Exponents and overlaps as match sequences: `Exponents`, `good_ceil_iff`, `good_overlap_iff`
+* Lemma 5, the letter `o` comes back: `Gap`, `gap_return_of_not_dvd`, `gap_return_of_dvd`
+* Sum over the tree: `Main`, `account`
+* Exponents and overlaps as match sequences: `Exponents`, `ExponentSeq`, `good_ceil_iff`,
+  `good_overlap_iff`; the values of `c` after a number that divides `c N`: `LongStep`
+* Lemma 6, one last new letter; Lemma 7, long words: `Long`, `gap_return_marked`,
+  `gap_return_twice`, `gap_return_between`; the comparison with the fee: `SecondPayer`, `gap_long`
+* Lemma 8, the second payer: `SecondPayer`, `Late.facts`, `treeBound_of_payers`
+* Theorem 1, and Theorem 2 for all exponents above 2 (`q ≥ 4`) and from 3 on (`q = 3`):
+  `SecondPayer`, `treeBound_three_le`, `ExponentSeq.treeBound`
+* Three letters, exponents from `5/2⁺` to 3: `Slope`, `ThreeHigh`, `treeBound_slope`
+* Three letters, exponents from `2⁺` to `5/2`: `ThreeLow`, `treeBound_low`; the counts:
+  `ThreeGrowth`, `LowSeq.growth`; the gaps: `ThreeGap`, `ThreeOld`, `ThreeReturn`
+* Lemma 10; two letters and all exponents from 4 on: `TwoLetters`, `Late.left_two`,
+  `treeBound_two`, `ExponentSeq.treeBound_two`
 * `k`-th powers as a match sequence: `Integral`, `good_mul_iff`
 -/

@@ -8,10 +8,9 @@ public import PowerFree.Vertex
 # Good words from lists
 
 `account` adds the inequality for one vertex over the tree. It takes the payer of each word as an
-argument, and needs only that all fees are covered. With the first payer alone this gives
-`TreeBound` for match sequences without long words (`treeBound_of_not_dvd`). From `TreeBound` follow
-the comparison below a given word (`countFrom_ge`) and for whole trees (`adaptive`); `constant`
-shows that the bound is attained.
+argument, and needs only that all fees are covered; `SecondPayer` chooses the payers. From
+`TreeBound` follow the comparison below a given word (`countFrom_ge`) and for whole trees
+(`adaptive`); `constant` shows that the bound is attained.
 -/
 
 namespace PowerFree
@@ -21,7 +20,7 @@ open scoped Classical
 open LargeLists (wordsOf mem_wordsOf continuations mem_continuations Path path_snoc nodes mem_nodes
   suf suf_self Fresh below path_below)
 
-variable {α : Type} {c : ℕ → ℕ} {μ : ℕ} {lam : ℝ}
+variable {α : Type} {c : ℕ → ℕ} {μ : ℕ} {lam φ κ ω : ℝ}
 
 /-- The number of continuations of `u` by `n` letters that follow `choices` and make a good
 word. -/
@@ -104,7 +103,7 @@ local notation "qq" => Fintype.card β
 /-- **Accounting**, from depth `m` on. The words of length at most `m` have at most `q` letters,
 so no edge above depth `m` is fresh. Each hidden word is paid for at a fresh edge above it, and at
 each fresh edge the sum of the costs is covered. -/
-theorem account (hc : MatchSeq c μ) (hl : Constants qq μ lam) (hq : 1 ≤ qq) {m : ℕ} (hm : m ≤ n)
+theorem account (hold : OldLe c β) (hq : 1 ≤ qq) {m : ℕ} (hm : m ≤ n)
     (hchoices : ∀ u : List α, Path choices [] u → m ≤ u.length → u.length < n →
       (choices u).card = qq)
     (htop : ∀ u : List α, Path choices [] u → u.length ≤ m → u.toFinset.card ≤ qq)
@@ -137,7 +136,7 @@ theorem account (hc : MatchSeq c μ) (hl : Constants qq μ lam) (hq : 1 ≤ qq) 
       intro v hv
       obtain ⟨h1, h2⟩ := mem_filter.mp hv
       obtain ⟨h3, h3'⟩ := mem_nodes.mp h1
-      have h4 := vertex hc hl hq h2 (choices v) (hchoices v h3' (by omega) (by omega))
+      have h4 := vertex hold hq h2 (choices v) (hchoices v h3' (by omega) (by omega))
         (n-(d+1)) (fun a => fee (v ++ [a])) (hfresh v) (fun a hf => by
           have := hfee v a h2 hf
           rwa [h3] at this)
@@ -270,51 +269,6 @@ def TreeBound (c : ℕ → ℕ) (β α : Type) [Fintype β] [Inhabited β] : Pro
       (choices u).card = Fintype.card β) →
     (∀ u : List α, Path choices [] u → u.length ≤ m → u.toFinset.card ≤ Fintype.card β) →
     ∑ w ∈ valid c choices m, (Pot c β (n - m) w : ℝ) ≤ countFrom c choices [] n
-
-/-- The accounting with the first payer alone. No number `N ≥ c (q-1) + q - 1` divides `c N`. -/
-theorem treeBound_of_not_dvd (hc : MatchSeq c μ) (hl : Constants qq μ lam) (hq : 3 ≤ qq)
-    (hd : ∀ N, c (qq - 1) + (qq - 1) ≤ N → ¬ N ∣ c N) : TreeBound c β α := by
-  intro choices n m hm hchoices htop
-  rcases isEmpty_or_nonempty α with hα | hα
-  · refine account hc hl (by omega) hm hchoices htop id (fun w hw => ?_)
-      fun u a _ _ => isEmptyElim a
-    obtain ⟨-, z, -⟩ := hidden_dec hc (by omega) hw
-    exact isEmptyElim z
-  have hdec : ∀ w ∈ hidden c β choices n, ∃ u z Y P, Dec c qq w u z Y P := fun w hw =>
-    hidden_dec hc (by omega) hw
-  choose! u z Y P hD using hdec
-  refine account hc hl (by omega) hm hchoices htop (fun w => u w ++ [z w]) (fun w hw => ?_)
-    fun u₀ a hu hf => ?_
-  · obtain ⟨R, h1, h2, -⟩ := (hD w hw).eq
-    have h3 := hc.lt (p := P w) (by have := (hD w hw).len; omega)
-    refine ⟨u w, z w, Y w ++ R, rfl, by rw [List.append_assoc]; simpa using h1, fun h => ?_,
-      (hD w hw).fresh⟩
-    have := congrArg List.length h
-    rw [List.length_append, List.length_nil] at this
-    omega
-  · have hfee := feeLe_crossing (β := β) (k := n - (u₀.length+1)) hc hl
-      (show 1 ≤ (suf (qq-1) u₀).length + 1 by omega)
-    have h1 := pays_of_return hc hl (by omega) hu hf hfee fun e o hS ho hcard _ =>
-      gap_return hc hl hq hd hS ho hcard (by rwa [List.length_map])
-    have h2 := first_le (β := β) hc (by omega) 0 (n := n) (u := u₀) (z := a)
-      ((hidden c β choices n).filter fun w => u w ++ [z w] = u₀ ++ [a]) Y P (fun w hw => by
-        obtain ⟨h3, h4⟩ := mem_filter.mp hw
-        obtain ⟨h5, h6⟩ := List.append_inj' h4 rfl
-        have h7 := hD w h3
-        rw [h5, (List.cons.inj h6).1] at h7
-        obtain ⟨h8, -, h9, -⟩ := mem_hidden.mp h3
-        obtain ⟨R, k1, k2, -⟩ := h7.eq
-        have k3 := hc.lt (p := P w) (by have := h7.len; omega)
-        refine ⟨h7, h8, (good_of_parent (p := u₀ ++ a :: Y w) (r := R) h9 k1 ?_).right,
-          h7.len.trans' (by omega)⟩
-        rintro rfl
-        rw [List.length_nil] at k2
-        omega)
-    simp only [Nat.zero_le, filter_true] at h2
-    intro G o k1 e k2 b
-    have := h1 G o k1 e k2 b
-    unfold crossing at this
-    linarith
 
 /-- **Below a history.** If `h` is good and has at most `q` different letters, the tree below `h`
 has at least as many good words as one alphabet of `q` letters allows after `h`. The map `e` names

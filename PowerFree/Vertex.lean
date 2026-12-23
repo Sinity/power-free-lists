@@ -21,7 +21,7 @@ open LargeLists (wordsOf mem_wordsOf Forced forced_agree suf suf_suffix suf_card
   suf_self suf_snoc_mem suf_snoc_fresh Fresh card_snoc exists_naming naming map_update
   naming_update exists_last_fresh)
 
-variable {α : Type} {c : ℕ → ℕ} {μ : ℕ} {lam : ℝ}
+variable {α : Type} {c : ℕ → ℕ} {μ : ℕ} {lam φ κ ω : ℝ}
 
 /-! ## The potential -/
 
@@ -66,14 +66,10 @@ theorem Pot_le_W (hq : 1 ≤ Fintype.card β) {w : List α} (hw : w ≠ []) (k :
   rw [h] at this
   simp at this
 
-section Large
-variable (hc : MatchSeq c μ) (hl : Constants (Fintype.card β) μ lam)
-include hc hl
-
 /-- **One vertex.** The children of a good vertex `u` have together at least its potential, even
 after the fees are taken off. -/
-theorem vertex (hq : 1 ≤ Fintype.card β) {u : List α} (hu : Good c u) (C : Finset α)
-    (hC : C.card = Fintype.card β) (j : ℕ) (fee : α → ℝ)
+theorem vertex (hold : OldLe c β) (hq : 1 ≤ Fintype.card β) {u : List α} (hu : Good c u)
+    (C : Finset α) (hC : C.card = Fintype.card β) (j : ℕ) (fee : α → ℝ)
     (h0 : ∀ a, ¬ Fresh (Fintype.card β) u a → fee a ≤ 0)
     (h1 : ∀ a, Fresh (Fintype.card β) u a → Pays c β u j (fee a)) :
     (Pot c β (j+1) u : ℝ) ≤ ∑ a ∈ C, ((Pot c β j (u ++ [a]) : ℝ) - fee a) := by
@@ -157,15 +153,17 @@ theorem vertex (hq : 1 ≤ Fintype.card β) {u : List α} (hu : Good c u) (C : F
           rw [card_univ] at this
           omega
         rw [Pot_eq h3 (naming_update haS he hb₀), map_update haS]
-        have h6 := gap_old hc hl ((good_map he).mpr hSg) hb₀ hb (feeLe_zero (k := j) hc hl)
-        linarith
+        exact_mod_cast hold _ _ _ ((good_map he).mpr hSg) hb₀ hb j
       · rw [Pot_eq h3 (naming_update haS he hb), map_update haS]
     linarith
 
-/-- A fee is covered at a fresh edge if it is covered at the letter `o` that returns. -/
-theorem pays_of_return (hq : 1 ≤ Fintype.card β) {u : List α} {a : α} (hu : Good c u)
+omit [Inhabited β] in
+/-- A fee is covered at a fresh edge if it is covered for the letters of the current word and for
+the letter `o` that returns. -/
+theorem pays_of_gaps (hq : 1 ≤ Fintype.card β) {u : List α} {a : α} (hu : Good c u)
     (hf : Fresh (Fintype.card β) u a) {j : ℕ} {f : ℝ}
-    (hfee : FeeLe c β μ lam ((suf (Fintype.card β - 1) u).length + 1) j f)
+    (hold : ∀ (S : List β) (y o : β), S.length = (suf (Fintype.card β - 1) u).length → Good c S →
+      o ∉ S → y ∈ S → (F c (S ++ [y]) j : ℝ) + f ≤ F c (S ++ [o]) j)
     (hret : ∀ (e : α → β) (o : α), Good c ((suf (Fintype.card β - 1) u).map e) →
       e o ∉ (suf (Fintype.card β - 1) u).map e →
       ((suf (Fintype.card β - 1) u).map e).toFinset.card = Fintype.card β - 1 →
@@ -195,12 +193,24 @@ theorem pays_of_return (hq : 1 ≤ Fintype.card β) {u : List α} {a : α} (hu :
     intro x hx y hy
     exact hinj x (by simpa using hx) y (by simpa using hy)
   have hSg' : Good c (S.map e) := (good_map hinj).mpr hSg
-  have := gap_all hc hl (G := G.map e) hSg' ho hcard (by rwa [List.length_map])
-    (hret e o hSg' ho hcard hinj) b
+  have := gap_all (G := G.map e) ho hcard
+    (fun y hy => hold _ y _ (List.length_map _) hSg' ho hy) (hret e o hSg' ho hcard hinj) b
   rw [h1]
   simpa using this
 
-end Large
+/-- With the constants `Rates`, only the letter `o` that returns matters. -/
+theorem pays_of_return (hc : MatchSeq c μ) (hl : Rates c β μ lam φ κ ω)
+    (hq : 1 ≤ Fintype.card β) {u : List α} {a : α} (hu : Good c u)
+    (hf : Fresh (Fintype.card β) u a) {j : ℕ} {f : ℝ}
+    (hfee : FeeLe c β ω ((suf (Fintype.card β - 1) u).length + 1) j f)
+    (hret : ∀ (e : α → β) (o : α), Good c ((suf (Fintype.card β - 1) u).map e) →
+      e o ∉ (suf (Fintype.card β - 1) u).map e →
+      ((suf (Fintype.card β - 1) u).map e).toFinset.card = Fintype.card β - 1 →
+      (∀ x ∈ suf (Fintype.card β - 1) u, ∀ y ∈ suf (Fintype.card β - 1) u, e x = e y → x = y) →
+      (F c (e o :: (suf (Fintype.card β - 1) u).map e ++ [e o]) j : ℝ) + f ≤
+        F c ((suf (Fintype.card β - 1) u).map e ++ [e o]) j) :
+    Pays c β u j f :=
+  pays_of_gaps hq hu hf (fun _ _ _ hl' hS ho hy => gap_old hc hl hS ho hy (by rwa [hl'])) hret
 
 /-! ## The first payer -/
 

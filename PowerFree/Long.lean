@@ -8,8 +8,9 @@ public import PowerFree.Exponents
 # Gaps for long words
 
 If `|S| + 1` divides `c (|S| + 1)`, the word that repeats `S o` ends where the next letter is `o`,
-and there may be no other letter that can follow. Two further gaps help. `gap_return_twice` uses
-the word `(o S o)^m`, with period `|S| + 2`. `gap_return_marked` applies if one of the last two
+and there may be no other letter that can follow. Three further gaps help. `gap_return_twice` uses
+the word `(o S o)^m`, with period `|S| + 2`. `gap_return_between` uses the words `(x o S o)^m` for
+the letters `x` of `S`, with period `|S| + 3`. `gap_return_marked` applies if one of the last two
 letters of `S` does not occur earlier.
 -/
 
@@ -148,18 +149,173 @@ theorem not_good_twice (ho : o ∉ S) (hpl : p.length + 2 = c (S.length+2))
 
 end Twice
 
-variable [Fintype β] [Inhabited β] {lam : ℝ}
+/-! ## The word `S o x o S o x o …` -/
+
+section Between
+variable {S p : List α} {o x : α}
+  (hp : ∀ i, S.length + 3 ≤ i → i < S.length + 3 + p.length →
+    (S ++ o :: x :: o :: p)[i]? = (S ++ o :: x :: o :: p)[i-(S.length+3)]?)
+include hp
+
+theorem letter_iff_between (ho : o ∉ S) (hx : x ∈ S) {i : ℕ} (hi : i < S.length + 3 + p.length) :
+    (S ++ o :: x :: o :: p)[i]? = some o ↔ (S.length + 3) ∣ i + 1 ∨ (S.length + 3) ∣ i + 3 := by
+  have hxo : x ≠ o := by rintro rfl; exact ho hx
+  induction i using Nat.strong_induction_on with
+  | _ i ih =>
+    rcases Nat.lt_or_ge i S.length with h | h
+    · rw [mid_left h]
+      refine iff_of_false (get_ne ho _) fun hd => ?_
+      rcases hd with hd | hd
+      · have := Nat.le_of_dvd (by omega) hd
+        omega
+      · have := Nat.le_of_dvd (by omega) hd
+        omega
+    rcases Nat.lt_or_ge i (S.length+3) with h1 | h1
+    · obtain rfl | rfl | rfl : i = S.length ∨ i = S.length + 1 ∨ i = S.length + 2 := by omega
+      · exact iff_of_true (mid_mid S _ o) (Or.inr (dvd_refl _))
+      · refine iff_of_false (by simpa using hxo) fun hd => ?_
+        rcases hd with hd | hd
+        · have := Nat.le_of_dvd (by omega) hd
+          omega
+        · rw [show S.length + 1 + 3 = S.length + 3 + 1 by omega] at hd
+          have := Nat.le_of_dvd one_pos ((Nat.dvd_add_right (dvd_refl _)).mp hd)
+          omega
+      · exact iff_of_true (by simp) (Or.inl (dvd_refl _))
+    · rw [hp i h1 hi]
+      refine (ih (i - (S.length+3)) (by omega) (by omega)).trans ?_
+      conv_rhs => rw [show i + 1 = i - (S.length+3) + 1 + (S.length+3) by omega,
+        show i + 3 = i - (S.length+3) + 3 + (S.length+3) by omega]
+      rw [Nat.dvd_add_self_right, Nat.dvd_add_self_right]
+
+theorem good_between (hc : MatchSeq c μ) (hS : Good c S) (ho : o ∉ S) (hx : x ∈ S)
+    (hL : 2 ≤ S.length) (h4 : 4 ≤ c 2) (hpl : p.length + 2 = c (S.length+3)) :
+    Good c (S ++ o :: x :: o :: p) := by
+  have hwl : (S ++ o :: x :: o :: p).length = S.length + 3 + p.length := by simp; omega
+  have hoi := fun {i : ℕ} (hi : i < S.length + 3 + p.length) => letter_iff_between hp ho hx hi
+  -- the second letter of the second `S`
+  have h0 : S.length + 4 < S.length + 3 + p.length →
+      (S ++ o :: x :: o :: p)[S.length+4]? ≠ some o := by
+    intro h
+    rw [hp _ (by omega) h, show S.length + 4 - (S.length + 3) = 1 by omega, mid_left (by omega)]
+    exact get_ne ho _
+  intro s
+  induction s using Nat.strong_induction_on with
+  | _ s ih =>
+    intro P hP
+    have hl := hP.2.1
+    have hP0 := hP.1
+    have hcP := hc.lt hP0
+    rw [hwl] at hl
+    rcases Nat.lt_or_ge s (S.length+3) with h1 | h1
+    swap
+    · refine ih (s-(S.length+3)) (by omega) P (hP.congr fun i hi => ?_)
+      rw [hp (s+i) (by omega) (by omega)]
+      congr 1; omega
+    by_cases h2 : s + P + c P ≤ S.length
+    · exact hS s P (hP.congr fun i hi => (mid_left (by omega)).symm)
+    have hshort : P < S.length + 3 := by
+      by_contra hn
+      have := hc.add_sub_le (show 1 ≤ S.length + 3 by omega) (Nat.le_of_not_lt hn)
+      omega
+    rcases Nat.lt_or_ge S.length s with h3 | h3
+    · -- the power starts after the first `o`, and its period is `|S| + 1`
+      have h5 : P = S.length + 1 := by
+        rcases hP.partner hcP.le (i := S.length + 2) (by omega) (by omega) with
+          ⟨h5, h6⟩ | ⟨h5, h6⟩
+        · rw [(hoi (by omega)).mpr (Or.inl (dvd_refl _))] at h6
+          rcases (hoi (by omega)).mp h6.symm with h7 | h7
+          · rw [show S.length + 2 + P + 1 = S.length + 3 + P by omega] at h7
+            have := Nat.le_of_dvd hP0 ((Nat.dvd_add_right (dvd_refl _)).mp h7)
+            omega
+          · rw [show S.length + 2 + P + 3 = S.length + 3 + (P + 2) by omega] at h7
+            obtain ⟨t, ht⟩ := (Nat.dvd_add_right (dvd_refl _)).mp h7
+            obtain rfl | rfl | h8 : t = 0 ∨ t = 1 ∨ 2 ≤ t := by omega
+            · omega
+            · omega
+            · have := Nat.mul_le_mul_left (S.length+3) h8
+              omega
+        · obtain rfl : P = 1 := by omega
+          rw [(hoi (by omega)).mpr (Or.inl (dvd_refl _))] at h6
+          have h7 : (S ++ o :: x :: o :: p)[S.length + 2 - 1]? = some x := by simp
+          rw [h7] at h6
+          exact absurd (Option.some.inj h6) (by rintro rfl; exact ho hx)
+      have h6 := hc.add_sub_le (show 1 ≤ 2 by omega) (show 2 ≤ S.length + 1 by omega)
+      have h7 := hP.2.2 (S.length + 4 - s) (by rw [h5]; omega)
+      rw [h5, show s + (S.length + 4 - s) = S.length + 4 by omega] at h7
+      refine h0 (by omega) (h7.trans ((hoi (by rw [h5] at hl; omega)).mpr (Or.inl ?_)))
+      rw [show s + (S.length + 1) + (S.length + 4 - s) + 1 = S.length + 3 + (S.length + 3) by omega]
+      exact Nat.dvd_add (dvd_refl _) (dvd_refl _)
+    · rcases hP.partner hcP.le (i := S.length) h3 (by omega) with ⟨h5, h6⟩ | ⟨h5, h6⟩
+      · rw [mid_mid] at h6
+        have h7 : P = 2 := by
+          rcases (hoi (by omega)).mp h6.symm with h7 | h7
+          · obtain h8 | h8 : P = 1 ∨ 2 ≤ P := by omega
+            · have := Nat.le_of_dvd (by omega) h7
+              omega
+            · rw [show S.length + P + 1 = S.length + 3 + (P - 2) by omega] at h7
+              have := Nat.eq_zero_of_dvd_of_lt ((Nat.dvd_add_right (dvd_refl _)).mp h7) (by omega)
+              omega
+          · rw [show S.length + P + 3 = S.length + 3 + P by omega] at h7
+            have := Nat.le_of_dvd hP0 ((Nat.dvd_add_right (dvd_refl _)).mp h7)
+            omega
+        subst h7
+        rcases Nat.lt_or_ge (s+1) S.length with h8 | h8
+        · have h9 := hP.2.2 (S.length - 2 - s) (by omega)
+          rw [show s + 2 + (S.length - 2 - s) = S.length by omega, mid_mid,
+            mid_left (by omega)] at h9
+          exact get_ne ho _ h9
+        · have h9 := hP.2.2 (S.length + 2 - s) (by omega)
+          rw [show s + (S.length + 2 - s) = S.length + 2 by omega,
+            show s + 2 + (S.length + 2 - s) = S.length + 4 by omega,
+            (hoi (by omega)).mpr (Or.inl (dvd_refl _))] at h9
+          exact h0 (by omega) h9.symm
+      · rw [mid_mid, mid_left (by omega)] at h6
+        exact get_ne ho _ h6
+
+theorem not_good_between (ho : o ∉ S) (hx : x ∈ S) (hpl : p.length + 2 = c (S.length+3))
+    (hd : (S.length+3) ∣ c (S.length+3) + 1) :
+    ¬ Good c ([o] ++ (S ++ [o] ++ [x]) ++ (o :: p ++ [o])) := by
+  intro hg
+  have e : [o] ++ (S ++ [o] ++ [x]) ++ (o :: p ++ [o]) = o :: (S ++ o :: x :: o :: p ++ [o]) := by
+    simp
+  rw [e] at hg
+  have hwl : (S ++ o :: x :: o :: p).length = S.length + 3 + p.length := by simp; omega
+  refine hg 0 (S.length+3) ⟨by omega, ?_, fun i hi => ?_⟩
+  · rw [List.length_cons, List.length_append, hwl, List.length_singleton]
+    omega
+  rw [show 0 + (S.length+3) + i = S.length + 2 + i + 1 by omega, List.getElem?_cons_succ]
+  rcases i with _ | i
+  · rw [Nat.add_zero, getElem?_concat_of_lt (by omega),
+      (letter_iff_between hp ho hx (by omega)).mpr (Or.inl (dvd_refl _))]
+    rfl
+  · rw [Nat.zero_add, List.getElem?_cons_succ, List.getElem?_append_left (i := i) (by omega)]
+    rcases Nat.lt_or_ge (S.length + 2 + (i+1)) (S ++ o :: x :: o :: p).length with h | h
+    · rw [List.getElem?_append_left h, hp (S.length+2+(i+1)) (by omega) (by omega)]
+      congr 1; omega
+    · rw [show S.length + 2 + (i+1) = (S ++ o :: x :: o :: p).length by omega,
+        List.getElem?_concat_length, letter_iff_between hp ho hx (by omega)]
+      right
+      rw [show i + 3 = c (S.length+3) + 1 by omega]
+      exact hd
+
+end Between
+
+variable [Fintype β] [Inhabited β] {lam φ κ ω : ℝ}
 
 section Large
-variable (hc : MatchSeq c μ) (hl : Constants (Fintype.card β) μ lam)
+variable (hc : MatchSeq c μ) (hl : Rates c β μ lam φ κ ω)
 include hc hl
 
-/-- The letter `o` returns, and `|S| + 2` divides `c (|S| + 2)`. -/
-theorem gap_return_twice {S : List β} {o : β} (hS : Good c S) (ho : o ∉ S) (hL : 2 ≤ S.length)
-    (hd : (S.length+2) ∣ c (S.length+2)) {k : ℕ} (hk : c (S.length+2) ≤ k) :
-    (F c (o :: S ++ [o]) k : ℝ) +
-      (1 - lam^2 * feeRate (Fintype.card β) μ lam - (lam/(1-lam^2) + lam^3/(1-lam))) *
-        W c β (k - c (S.length+2)) ≤ F c (S ++ [o]) k := by
+/-- The letter `o` returns, and `|S| + 2` divides `c (|S| + 2)`. Period `|S| + 2` costs `lam`, and
+every other visible period `P` at most `lam ^ l P`. -/
+theorem gap_return_twice {S : List β} {o : β} (hS : Good c S) (ho : o ∉ S) (hL : 1 ≤ S.length)
+    (hd : (S.length+2) ∣ c (S.length+2)) (l : ℕ → ℕ)
+    (hlP : ∀ P, S.length + 1 ≤ P → P ≠ S.length + 2 → 1 ≤ l P ∧ l P + 1 ≤ c P ∧
+      (2*(S.length+2) ≤ P → l P + c (S.length+2) + (S.length + 1) ≤ c P + P)) {K : ℝ}
+    (hK : ∀ M : Finset ℕ, (∀ P ∈ M, S.length + 1 ≤ P) → ∑ P ∈ M, lam^(l P) ≤ K) {k : ℕ}
+    (hk : c (S.length+2) ≤ k) :
+    (F c (o :: S ++ [o]) k : ℝ) + (1 - κ - (lam + K)) * W c β (k - c (S.length+2)) ≤
+      F c (S ++ [o]) k := by
   have hcQ := hc.lt (show 1 ≤ S.length + 2 by omega)
   obtain ⟨p, hpl, hp⟩ := exists_periodic (S ++ [o, o]) (Q := S.length+2) (by omega)
     (by simp) (c (S.length+2) - 2)
@@ -171,10 +327,9 @@ theorem gap_return_twice {S : List β} {o : β} (hS : Good c S) (ho : o ∉ S) (
     show S ++ [o] ++ (o :: p ++ [o]) = S ++ o :: o :: p ++ [o] by simp] at h1
   have h2 : (F c (o :: S ++ [o]) k : ℝ) + F c (S ++ o :: o :: p ++ [o]) (k - c (S.length+2)) ≤
       F c (S ++ [o]) k := by exact_mod_cast h1
-  suffices h3 : (1 - lam^2 * feeRate (Fintype.card β) μ lam -
-      (lam/(1-lam^2) + lam^3/(1-lam))) * W c β (k - c (S.length+2)) ≤
+  suffices h3 : (1 - κ - (lam + K)) * W c β (k - c (S.length+2)) ≤
       F c (S ++ o :: o :: p ++ [o]) (k - c (S.length+2)) by linarith
-  have hw := good_twice hp hc hS ho (by omega) hpl
+  have hw := good_twice hp hc hS ho hL hpl
   have hwl : (S ++ o :: o :: p).length = S.length + 2 + p.length := by simp; omega
   have hoi := fun {i : ℕ} (hi : i < S.length + 2 + p.length) => letter_iff_twice hp ho hi
   have hd' : (S.length+2) ∣ S.length + 2 + p.length + 2 := by
@@ -190,9 +345,11 @@ theorem gap_return_twice {S : List β} {o : β} (hS : Good c S) (ho : o ∉ S) (
     · rw [show S.length + 2 + p.length + 2 = S.length + 2 + p.length - 1 + 2 + 1 by omega] at hd'
       have := Nat.le_of_dvd (by omega) ((Nat.dvd_add_right h).mp hd')
       omega
-  let M := (range (S.length + 3 + p.length)).filter fun P => 3 ≤ P ∧ P ≠ S.length + 2
+  let M := (range (S.length + 3 + p.length)).filter fun P =>
+    S.length + 1 ≤ P ∧ P ≠ S.length + 2
   have hQM : S.length + 2 ∉ M := fun h => (mem_filter.mp h).2.2 rfl
-  refine lower_snoc hc hl hw (insert (S.length+2) M) (fun P => if P = S.length + 2 then 1 else P)
+  refine lower_snoc hc hl.toGrowthRate hw (insert (S.length+2) M)
+    (fun P => if P = S.length + 2 then 1 else l P)
     (fun P d h1 h2 h3 h4 => ?_) ?_ _
   · rw [hwl] at h3 h4
     have a1 := h4 0 (by omega)
@@ -203,8 +360,7 @@ theorem gap_return_twice {S : List β} {o : β} (hS : Good c S) (ho : o ∉ S) (
     · subst hPQ
       simp only [ite_true]
       exact ⟨mem_insert_self _ _, le_rfl, by omega⟩
-    have hcP := hc.lt h1
-    have a3 : 3 ≤ P ∧ P + d ≤ c P := by
+    have a3 : S.length + 1 ≤ P ∧ (d ≤ 1 ∨ 2*(S.length+2) ≤ P) := by
       rcases a2 with a2 | a2
       · -- the partner is the second letter of some `o o`
         rw [show S.length + 2 + p.length + 2 = S.length + 2 + p.length - P + 1 + (P + 1) by omega]
@@ -226,38 +382,138 @@ theorem gap_return_twice {S : List β} {o : β} (hS : Good c S) (ho : o ∉ S) (
           · omega
           · omega
         have a5 := Nat.mul_le_mul_left (S.length+2) a4
-        have a6 := hc.add_sub_le (show 1 ≤ S.length + 2 by omega) (show S.length + 2 ≤ P by omega)
         omega
+    obtain ⟨b1, b2, b3⟩ := hlP P a3.1 hPQ
     rw [ite_eq_right hPQ]
-    exact ⟨mem_insert_of_mem (mem_filter.mpr ⟨mem_range.mpr (by omega), a3.1, hPQ⟩), h1, a3.2⟩
-  · have h0 := hl.pos
-    have h1 := hl.lt_one
-    have h2 : lam^2 < 1 := pow_lt_one₀ h0.le h1 two_ne_zero
-    have h3 : lam ≤ lam/(1-lam^2) := by
-      rw [le_div_iff₀ (by linarith)]
-      nlinarith [pow_pos h0 3]
-    rw [sum_insert hQM, ite_eq_left rfl, pow_one,
+    exact ⟨mem_insert_of_mem (mem_filter.mpr ⟨mem_range.mpr (by omega), a3.1, hPQ⟩), b1, by omega⟩
+  · rw [sum_insert hQM, ite_eq_left rfl, pow_one,
       sum_congr rfl fun P hP => by rw [ite_eq_right (mem_filter.mp hP).2.2]]
-    exact add_le_add h3 (sum_pow_le h0.le h1 M (fun P => P) 3 (fun _ _ _ _ h => h)
-      fun a ha => (mem_filter.mp ha).2.1)
+    exact add_le_add le_rfl (hK M fun P hP => (mem_filter.mp hP).2.1)
+
+/-- The count after `S o x o S o x o … S o`, where `|S| + 3` divides `c (|S| + 3) + 1`. -/
+theorem lower_between {S p : List β} {o x : β} (hS : Good c S) (ho : o ∉ S) (hx : x ∈ S)
+    (hL : 2 ≤ S.length) (h4 : 4 ≤ c 2) (hpl : p.length + 2 = c (S.length+3))
+    (hp : ∀ i, S.length + 3 ≤ i → i < S.length + 3 + p.length →
+      (S ++ o :: x :: o :: p)[i]? = (S ++ o :: x :: o :: p)[i-(S.length+3)]?)
+    (hd : (S.length+3) ∣ c (S.length+3) + 1) (l : ℕ → ℕ)
+    (hlP : ∀ P, S.length + 1 ≤ P → P ≠ S.length + 3 → 1 ≤ l P ∧ l P + 2 ≤ c P ∧
+      (2*(S.length+3) ≤ P → l P + c (S.length+3) + (S.length + 2) ≤ c P + P)) {K : ℝ}
+    (hK : ∀ M : Finset ℕ, (∀ P ∈ M, S.length + 1 ≤ P) → ∑ P ∈ M, lam^(l P) ≤ K) (k : ℕ) :
+    (1 - κ - (lam + K)) * W c β k ≤ F c (S ++ o :: x :: o :: p ++ [o]) k := by
+  have hw := good_between hp hc hS ho hx hL h4 hpl
+  have hwl : (S ++ o :: x :: o :: p).length = S.length + 3 + p.length := by simp; omega
+  have hoi := fun {i : ℕ} (hi : i < S.length + 3 + p.length) => letter_iff_between hp ho hx hi
+  have hd' : (S.length+3) ∣ S.length + 3 + p.length + 3 := by
+    rw [show S.length + 3 + p.length + 3 = S.length + 3 + (p.length + 2 + 1) by omega, hpl]
+    exact Nat.dvd_add (dvd_refl _) hd
+  -- the last letter but one of `S`
+  have hlast : (S ++ o :: x :: o :: p)[S.length + 3 + p.length - 2]? ≠ some o := by
+    rw [Ne, hoi (by omega)]
+    rintro (h | h)
+    · rw [show S.length + 3 + p.length + 3 = S.length + 3 + p.length - 2 + 1 + 4 by omega] at hd'
+      have := Nat.le_of_dvd (by omega) ((Nat.dvd_add_right h).mp hd')
+      omega
+    · rw [show S.length + 3 + p.length + 3 = S.length + 3 + p.length - 2 + 3 + 2 by omega] at hd'
+      have := Nat.le_of_dvd (by omega) ((Nat.dvd_add_right h).mp hd')
+      omega
+  let M := (range (S.length + 4 + p.length)).filter fun P =>
+    S.length + 1 ≤ P ∧ P ≠ S.length + 3
+  have hQM : S.length + 3 ∉ M := fun h => (mem_filter.mp h).2.2 rfl
+  refine lower_snoc hc hl.toGrowthRate hw (insert (S.length+3) M)
+    (fun P => if P = S.length + 3 then 1 else l P)
+    (fun P d h1 h2 h3 h4 => ?_) ?_ _
+  · rw [hwl] at h3 h4
+    have a1 := h4 0 (by omega)
+    rw [Nat.sub_zero, ← hwl, List.getElem?_concat_length, getElem?_concat_of_lt (by omega),
+      hwl] at a1
+    have a2 := (hoi (by omega)).mp a1.symm
+    by_cases hPQ : P = S.length + 3
+    · subst hPQ
+      simp only [ite_true]
+      exact ⟨mem_insert_self _ _, le_rfl, by omega⟩
+    have a3 : S.length + 1 ≤ P ∧ (d ≤ 2 ∨ 2*(S.length+3) ≤ P) := by
+      rcases a2 with a2 | a2
+      · -- the partner is the second `o` of some `o x o`
+        rw [show S.length + 3 + p.length + 3 = S.length + 3 + p.length - P + 1 + (P + 2) by omega]
+          at hd'
+        have a4 := Nat.le_of_dvd (by omega) ((Nat.dvd_add_right a2).mp hd')
+        have a5 : d ≤ 2 := by
+          by_contra hn
+          have b4 := h4 2 (by omega)
+          rw [getElem?_concat_of_lt (by omega), getElem?_concat_of_lt (by omega)] at b4
+          refine hlast (b4.trans ((hoi (by omega)).mpr (Or.inr ?_)))
+          rwa [show S.length + 3 + p.length - 2 - P + 3 = S.length + 3 + p.length - P + 1 by omega]
+        omega
+      · rw [show S.length + 3 + p.length + 3 = S.length + 3 + p.length - P + 3 + P by omega]
+          at hd'
+        obtain ⟨t, ht⟩ := (Nat.dvd_add_right a2).mp hd'
+        have a4 : 2 ≤ t := by
+          by_contra hn
+          obtain rfl | rfl : t = 0 ∨ t = 1 := by omega
+          · omega
+          · omega
+        have a5 := Nat.mul_le_mul_left (S.length+3) a4
+        omega
+    obtain ⟨b1, b2, b3⟩ := hlP P a3.1 hPQ
+    rw [ite_eq_right hPQ]
+    exact ⟨mem_insert_of_mem (mem_filter.mpr ⟨mem_range.mpr (by omega), a3.1, hPQ⟩), b1, by omega⟩
+  · rw [sum_insert hQM, ite_eq_left rfl, pow_one,
+      sum_congr rfl fun P hP => by rw [ite_eq_right (mem_filter.mp hP).2.2]]
+    exact add_le_add le_rfl (hK M fun P hP => (mem_filter.mp hP).2.1)
+
+/-- The letter `o` returns, and `|S| + 3` divides `c (|S| + 3) + 1`. Every letter `x` of `S` can
+follow `S o`, and then `o S o x o S o …`. Period `|S| + 3` costs `lam`, and every other visible
+period `P` at most `lam ^ l P`. -/
+theorem gap_return_between {S : List β} {o : β} (hS : Good c S) (ho : o ∉ S) (hL : 2 ≤ S.length)
+    (h4 : 4 ≤ c 2) (hd : (S.length+3) ∣ c (S.length+3) + 1) (l : ℕ → ℕ)
+    (hlP : ∀ P, S.length + 1 ≤ P → P ≠ S.length + 3 → 1 ≤ l P ∧ l P + 2 ≤ c P ∧
+      (2*(S.length+3) ≤ P → l P + c (S.length+3) + (S.length + 2) ≤ c P + P)) {K : ℝ}
+    (hK : ∀ M : Finset ℕ, (∀ P ∈ M, S.length + 1 ≤ P) → ∑ P ∈ M, lam^(l P) ≤ K) {k : ℕ}
+    (hk : c (S.length+3) + 1 ≤ k) :
+    (F c (o :: S ++ [o]) k : ℝ) +
+        S.toFinset.card * (1 - κ - (lam + K)) * W c β (k - (c (S.length+3) + 1)) ≤
+      F c (S ++ [o]) k := by
+  have hcQ := hc.lt (show 1 ≤ S.length + 3 by omega)
+  obtain ⟨k, rfl⟩ : ∃ j, k = j + 1 := ⟨k-1, by omega⟩
+  rw [show k + 1 - (c (S.length+3) + 1) = k - c (S.length+3) by omega, F_succ, F_succ]
+  obtain ⟨G, hG⟩ : ∃ G, G = (1 - κ - (lam + K)) * (W c β (k - c (S.length+3)) : ℝ) := ⟨_, rfl⟩
+  have key : ∀ x : β, (F c (o :: S ++ [o] ++ [x]) k : ℝ) + (if x ∈ S.toFinset then G else 0) ≤
+      F c (S ++ [o] ++ [x]) k := by
+    intro x
+    split_ifs with hx
+    swap
+    · rw [add_zero]
+      exact_mod_cast F_append [o] (S ++ [o] ++ [x]) k
+    rw [List.mem_toFinset] at hx
+    obtain ⟨p, hpl, hp⟩ := exists_periodic (S ++ [o, x, o]) (Q := S.length+3) (by omega)
+      (by simp) (c (S.length+3) - 2)
+    have e : S ++ [o, x, o] ++ p = S ++ o :: x :: o :: p := by simp
+    rw [e, List.length_append, show [o, x, o].length = 3 from rfl, ← hpl] at hp
+    have hpl : p.length + 2 = c (S.length+3) := by omega
+    have h1 := F_drop (not_good_between hp ho hx hpl hd) (k := k) (by simp; omega)
+    rw [show (o :: p ++ [o]).length = c (S.length+3) by simpa using hpl,
+      show S ++ [o] ++ [x] ++ (o :: p ++ [o]) = S ++ o :: x :: o :: p ++ [o] by simp] at h1
+    have h2 : (F c (o :: S ++ [o] ++ [x]) k : ℝ) +
+        F c (S ++ o :: x :: o :: p ++ [o]) (k - c (S.length+3)) ≤ F c (S ++ [o] ++ [x]) k := by
+      exact_mod_cast h1
+    have h3 := lower_between hc hl hS ho hx hL h4 hpl hp hd l hlP hK (k - c (S.length+3))
+    linarith
+  have h1 := sum_le_sum fun x (_ : x ∈ univ) => key x
+  rw [sum_add_distrib, sum_ite_mem, univ_inter, sum_const, nsmul_eq_mul, hG, ← mul_assoc] at h1
+  push_cast
+  exact h1
 
 /-- The letter `o` returns, and `S = T z E` with `z ∉ T` and `|E| ≤ 1`. Here `a` is a letter of
 `T` that is not in `z E`. -/
-theorem gap_return_marked {S T E : List β} {o z a : β} (hS : Good c S) (ho : o ∉ S)
+theorem gap_return_marked (hr : ω + κ + (lam/(1-lam^2) + lam^3/(1-lam)) ≤ 1)
+    {S T E : List β} {o z a : β} (hS : Good c S) (ho : o ∉ S)
     (hd : (S.length+1) ∣ c (S.length+1)) (hSz : S = T ++ z :: E) (hz : z ∉ T)
     (hE : E.length ≤ 1) (haT : a ∈ S) (haz : a ≠ z) (haE : a ∉ E) {k : ℕ}
-    (hk : c (S.length+1) ≤ k) {f : ℝ} (hf : FeeLe c β μ lam (S.length+1) k f) :
+    (hk : c (S.length+1) ≤ k) {f : ℝ} (hf : FeeLe c β ω (S.length+1) k f) :
     (F c (o :: S ++ [o]) k : ℝ) + f ≤ F c (S ++ [o]) k := by
   have hL : S.length = T.length + 1 + E.length := by simp [hSz]; omega
   have hao : o ≠ a := by rintro rfl; exact ho haT
-  have hcQ := hc.lt (show 1 ≤ S.length + 1 by omega)
-  obtain ⟨p, hpl, hp⟩ := exists_periodic (S ++ [o]) (Q := S.length+1) (by omega)
-    (by simp) (c (S.length+1) - 1)
-  have e : S ++ [o] ++ p = S ++ o :: p := by simp
-  rw [e, List.length_append, List.length_singleton, ← hpl] at hp
-  have hpl : p.length + 1 = c (S.length+1) := by omega
-  refine gap_of_lower hl hp hpl hk hf (a := a) ?_
-  have hw := good_periodic hp hc hS ho (by omega) le_rfl (by omega)
+  obtain ⟨p, hpl, hp, hw, hn⟩ := exists_return hc hS ho
   have hwl : (S ++ o :: p).length = S.length + 1 + p.length := by simp; omega
   rw [← hpl] at hd
   -- the last letters are those of `S`
@@ -324,9 +580,10 @@ theorem gap_return_marked {S T E : List β} {o z a : β} (hS : Good c S) (ho : o
         · refine ⟨i - S.length, by omega, by omega, ?_⟩
           rw [show i - (i - S.length) = S.length by omega, mid_mid]
           exact (get_ne ho _).symm
-  refine lower_snoc hc hl hw
+  refine gap_of_visible hc hl hpl hw (hn a)
     ((range (S.length + 2 + p.length)).filter fun P => E.length + 2 ≤ P)
-    (fun P => P - E.length) (fun P d h1 h2 h3 h4 => ?_) ?_ _
+    (fun P => P - E.length) (fun P d ⟨h1, h2, h3, h4⟩ => ?_) _ (fun _ _ => Or.inl le_rfl) ?_
+    hr hk hf
   · rw [hwl] at h3 h4
     have a1 := h4 0 (by omega)
     rw [Nat.sub_zero, ← hwl, List.getElem?_concat_length, getElem?_concat_of_lt (by omega),

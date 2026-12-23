@@ -11,10 +11,11 @@ Suppose that every step offers a list of `q` letters, which may depend on the wh
 far, and the next letter must come from it. The theorems say that at least as many power-free
 words of length `n` can be written as over one fixed alphabet of `q` letters:
 
-* `power_free`, `cube_free`: words without `k`-th powers, `k ≥ 3`, `q ≥ 3`;
-* `overlap_free`: overlap-free words, `q ≥ 4`;
-* `exponent_large`, `exponent_plus_large`: exponents between 2 and `26/9`, `q ≥ 4`;
-* `exponent_three`, `exponent_plus_three`: exponents between 3 and `31/8`, `q = 3`;
+* `power_free`, `cube_free`: words without `k`-th powers, for `k ≥ 3` and `q ≥ 3`, or `k ≥ 4` and
+  `q = 2`;
+* `overlap_free`: overlap-free words, `q ≥ 3`;
+* `exponent_free`, `exponent_plus_free`: all exponents above 2 for `q ≥ 3`, and from 4 on for
+  `q = 2`;
 * `match_sequences`, `match_sequences_three`: a common generalization;
 * `below`, `power_free_below`: the same when a word has already been written;
 * `fixed_lists`: one list for each position;
@@ -77,7 +78,8 @@ theorem match_sequences (c : ℕ → ℕ) (h1 : 2 ≤ c 1) (hc : ∀ p, 1 ≤ p 
       Set.ncard {w ∈ paths choices n | Good c w} := by
   simp only [good_iff]
   have : NeZero q := ⟨by omega⟩
-  exact PowerFree.trees ⟨le_rfl, h1, hc⟩ (PowerFree.treeBound_large ⟨le_rfl, h1, hc⟩ hq hd)
+  exact PowerFree.trees ⟨le_rfl, h1, hc⟩ (PowerFree.treeBound_three_le
+    (Or.inl ⟨hq, rfl⟩) ⟨le_rfl, h1, hc⟩ fun N hN hdN => absurd hdN (hd N hN))
     n choices h
 
 /-- Three letters, and steps of at least 2. -/
@@ -87,7 +89,8 @@ theorem match_sequences_three (c : ℕ → ℕ) (h1 : 2 ≤ c 1) (hc : ∀ p, 1 
     Set.ncard {w : List (Fin 3) | w.length = n ∧ Good c w} ≤
       Set.ncard {w ∈ paths choices n | Good c w} := by
   simp only [good_iff]
-  exact PowerFree.trees ⟨by omega, h1, hc⟩ (PowerFree.treeBound_three ⟨by omega, h1, hc⟩ hd)
+  exact PowerFree.trees ⟨by omega, h1, hc⟩ (PowerFree.treeBound_three_le
+    (Or.inr ⟨rfl, rfl⟩) ⟨by omega, h1, hc⟩ fun N hN hdN => absurd hdN (hd N hN))
     n choices h
 
 private theorem below_of_treeBound {c : ℕ → ℕ} {q : ℕ} [NeZero q] {α : Type}
@@ -127,8 +130,10 @@ theorem below (c : ℕ → ℕ) (h1 : 2 ≤ c 1) (q : ℕ)
   have : NeZero q := ⟨by rcases hc with h | h <;> omega⟩
   refine below_of_treeBound ?_ hu he h
   rcases hc with ⟨h4, hc⟩ | ⟨rfl, hc⟩
-  · exact PowerFree.treeBound_large ⟨le_rfl, h1, hc⟩ h4 hd
-  · exact PowerFree.treeBound_three ⟨by omega, h1, hc⟩ hd
+  · exact PowerFree.treeBound_three_le (Or.inl ⟨h4, rfl⟩) ⟨le_rfl, h1, hc⟩
+      fun N hN hdN => absurd hdN (hd N hN)
+  · exact PowerFree.treeBound_three_le (Or.inr ⟨rfl, rfl⟩) ⟨by omega, h1, hc⟩
+      fun N hN hdN => absurd hdN (hd N hN)
 
 /-- One list for each position. -/
 theorem fixed_lists (c : ℕ → ℕ) (h1 : 2 ≤ c 1) (q : ℕ)
@@ -183,15 +188,27 @@ theorem kthPowerFree_iff {α : Type} {k : ℕ} (hk : 1 ≤ k) {w : List α} :
   rw [PowerFree.good_mul_iff, Nat.sub_add_cancel hk]
   rfl
 
-/-- Words without `k`-th powers, three or more letters. -/
-theorem power_free (k : ℕ) (hk : 3 ≤ k) (q : ℕ) (hq : 3 ≤ q) (n : ℕ) (α : Type)
+private theorem treeBound_power {k q : ℕ} [NeZero q] (hq : 3 ≤ q ∧ 3 ≤ k ∨ q = 2 ∧ 4 ≤ k)
+    {α : Type} : PowerFree.TreeBound (fun p => (k-1) * p) (Fin q) α := by
+  have hc := PowerFree.exponentSeq_mul (m := k-1) (by omega)
+  rcases hq with ⟨hq, hk⟩ | ⟨rfl, hk⟩
+  · have h2 : (2:ℝ) ≤ (k-1 : ℕ) := by exact_mod_cast (show 2 ≤ k-1 by omega)
+    refine hc.treeBound ?_
+    rcases Nat.eq_or_lt_of_le hq with h | h
+    · exact Or.inr ⟨h.symm, h2⟩
+    · exact Or.inl ⟨h, by linarith⟩
+  · exact hc.treeBound_two (by exact_mod_cast (show 3 ≤ k-1 by omega))
+
+/-- Words without `k`-th powers: `k ≥ 3` for three or more letters, `k ≥ 4` for two letters. -/
+theorem power_free (k q : ℕ) (hq : 3 ≤ q ∧ 3 ≤ k ∨ q = 2 ∧ 4 ≤ k) (n : ℕ) (α : Type)
     (choices : List α → Finset α) (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ KthPowerFree k w} ≤
       Set.ncard {w ∈ paths choices n | KthPowerFree k w} := by
   simp only [kthPowerFree_iff (show 1 ≤ k by omega)]
   have : NeZero q := ⟨by omega⟩
-  exact PowerFree.trees (PowerFree.matchSeq_mul (by omega))
-    (PowerFree.treeBound_mul hq (by omega)) n choices h
+  have hc := PowerFree.exponentSeq_mul (m := k-1) (by omega)
+  exact PowerFree.trees (hc.matchSeq le_rfl (by exact_mod_cast (show 1 ≤ k-1 by omega)))
+    (treeBound_power hq) n choices h
 
 /-- Cube-free words, three or more letters. -/
 theorem cube_free (q : ℕ) (hq : 3 ≤ q) (n : ℕ) (α : Type)
@@ -201,10 +218,10 @@ theorem cube_free (q : ℕ) (hq : 3 ≤ q) (n : ℕ) (α : Type)
   have key : ∀ {γ : Type} (w : List γ), CubeFree w ↔ KthPowerFree 3 w := by
     simp [CubeFree, KthPowerFree, List.replicate_succ]
   simp only [key]
-  exact power_free 3 le_rfl q hq n α choices h
+  exact power_free 3 q (Or.inl ⟨hq, le_rfl⟩) n α choices h
 
 /-- After a word `u` without `k`-th powers and with at most `q` different letters. -/
-theorem power_free_below (k : ℕ) (hk : 3 ≤ k) (q : ℕ) (hq : 3 ≤ q) (l : ℕ) (α : Type)
+theorem power_free_below (k q : ℕ) (hq : 3 ≤ q ∧ 3 ≤ k ∨ q = 2 ∧ 4 ≤ k) (l : ℕ) (α : Type)
     (choices : List α → Finset α) (u : List α) (hu : KthPowerFree k u)
     (e : α → Fin q) (he : ∀ a ∈ u, ∀ b ∈ u, e a = e b → a = b)
     (h : ∀ v : List α, v.length < l → (choices (u ++ v)).card = q) :
@@ -212,12 +229,12 @@ theorem power_free_below (k : ℕ) (hk : 3 ≤ k) (q : ℕ) (hq : 3 ≤ q) (l : 
       Set.ncard {v ∈ pathsFrom choices u l | KthPowerFree k (u ++ v)} := by
   simp only [kthPowerFree_iff (show 1 ≤ k by omega)] at hu ⊢
   have : NeZero q := ⟨by omega⟩
-  exact below_of_treeBound (PowerFree.treeBound_mul hq (by omega)) hu he h
+  exact below_of_treeBound (treeBound_power hq) hu he h
 
 /-! ## Overlaps and exponents -/
 
-/-- Overlap-free words, four or more letters. -/
-theorem overlap_free (q : ℕ) (hq : 4 ≤ q) (n : ℕ) (α : Type) (choices : List α → Finset α)
+/-- Overlap-free words, three or more letters. -/
+theorem overlap_free (q : ℕ) (hq : 3 ≤ q) (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ OverlapFree w} ≤
       Set.ncard {w ∈ paths choices n | OverlapFree w} := by
@@ -225,77 +242,66 @@ theorem overlap_free (q : ℕ) (hq : 4 ≤ q) (n : ℕ) (α : Type) (choices : L
   simp only [← PowerFree.good_overlap_iff]
   have : NeZero q := ⟨by omega⟩
   have hc : PowerFree.MatchSeq (fun p => p + 1) 1 := ⟨le_rfl, le_rfl, fun p _ => le_rfl⟩
-  refine PowerFree.trees hc (PowerFree.treeBound_large hc hq fun N hN hd => ?_) n choices h
-  have := Nat.le_of_dvd one_pos ((Nat.dvd_add_right (dvd_refl N)).mp hd)
-  omega
+  refine PowerFree.trees hc ?_ n choices h
+  rcases Nat.eq_or_lt_of_le hq with rfl | hq
+  · simpa using PowerFree.treeBound_floor_low (α := α) (a := 1) le_rfl (by norm_num)
+      (Fintype.card_fin 3)
+  · refine PowerFree.treeBound_three_le (Or.inl ⟨hq, rfl⟩) hc fun N hN hd => ?_
+    have := Nat.le_of_dvd one_pos ((Nat.dvd_add_right (dvd_refl N)).mp hd)
+    omega
 
-/-- Exponents `2 < β < 26/9`, four or more letters. -/
-theorem exponent_large (β : ℝ) (h2 : 2 < β) (hβ : β < 26/9) (q : ℕ) (hq : 4 ≤ q)
+private theorem trees_of_exponentSeq {a : ℝ} {c : ℕ → ℕ} (hc : PowerFree.ExponentSeq a c)
+    {q : ℕ} (hq : 3 ≤ q ∧ 1 ≤ a ∨ q = 2 ∧ 3 ≤ a) (n : ℕ) (α : Type)
+    (h3 : a < 2 → PowerFree.TreeBound c (Fin 3) α) (choices : List α → Finset α)
+    (h : ∀ u : List α, u.length < n → (choices u).card = q) :
+    Set.ncard {w : List (Fin q) | w.length = n ∧ PowerFree.Good c w} ≤
+      Set.ncard {w ∈ paths choices n | PowerFree.Good c w} := by
+  have : NeZero q := ⟨by omega⟩
+  have ha : ((1:ℕ):ℝ) ≤ a := by
+    push_cast
+    rcases hq with ⟨-, h⟩ | ⟨-, h⟩ <;> linarith
+  refine PowerFree.trees (hc.matchSeq le_rfl ha) ?_ n choices h
+  rcases hq with ⟨hq, ha⟩ | ⟨rfl, ha⟩
+  · rcases Nat.eq_or_lt_of_le hq with rfl | hq
+    · rcases lt_or_ge a 2 with h2 | h2
+      · exact h3 h2
+      · exact hc.treeBound (Or.inr ⟨rfl, h2⟩)
+    · exact hc.treeBound (Or.inl ⟨hq, ha⟩)
+  · exact hc.treeBound_two ha
+
+/-- `β`-free words: `β > 2` for three or more letters, and `β ≥ 4` for two letters. -/
+theorem exponent_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 ∧ 4 ≤ β)
     (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentFree β w} ≤
       Set.ncard {w ∈ paths choices n | ExponentFree β w} := by
+  have h2 : 2 < β := by rcases hq with ⟨-, h⟩ | ⟨-, h⟩ <;> linarith
   unfold ExponentFree HasPeriod
   simp only [← PowerFree.good_ceil_iff (show 1 ≤ β by linarith)]
-  have hc := PowerFree.matchSeq_ceil (μ := 1) (a := β-1) le_rfl (by linarith)
-    (by push_cast; linarith)
-  have : NeZero q := ⟨by omega⟩
-  exact PowerFree.trees hc (PowerFree.treeBound_large hc hq
-    fun N hN => PowerFree.not_dvd_large hc hq (a := β-1) (by linarith)
-      (fun p => Nat.le_ceil _) (PowerFree.ceil_le_add_one (by linarith)) hN) n choices h
+  refine trees_of_exponentSeq (PowerFree.exponentSeq_ceil (by linarith))
+    (hq.imp (fun h => ⟨h.1, by linarith⟩) fun h => ⟨h.1, by linarith [h.2]⟩) n α
+    (fun h3 => ?_) choices h
+  rcases le_or_gt β (5/2) with h4 | h4
+  · exact PowerFree.treeBound_ceil_low (by linarith) (by linarith) (Fintype.card_fin 3)
+  · exact PowerFree.treeBound_slope (PowerFree.slopeSeq_ceil (by linarith) h3.le)
+      (Fintype.card_fin 3)
 
-/-- Exponents `2⁺ ≤ β⁺ < 26/9`, four or more letters. -/
-theorem exponent_plus_large (β : ℝ) (h2 : 2 ≤ β) (hβ : β < 26/9) (q : ℕ) (hq : 4 ≤ q)
+/-- `β⁺`-free words: `β ≥ 2` for three or more letters, and `β ≥ 4` for two letters. -/
+theorem exponent_plus_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q = 2 ∧ 4 ≤ β)
     (n : ℕ) (α : Type) (choices : List α → Finset α)
     (h : ∀ u : List α, u.length < n → (choices u).card = q) :
     Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentPlusFree β w} ≤
       Set.ncard {w ∈ paths choices n | ExponentPlusFree β w} := by
+  have h2 : 2 ≤ β := by rcases hq with ⟨-, h⟩ | ⟨-, h⟩ <;> linarith
   unfold ExponentPlusFree HasPeriod
   simp only [← PowerFree.good_floor_iff (show 1 ≤ β by linarith)]
-  have hc := PowerFree.matchSeq_floor (μ := 1) (a := β-1) le_rfl (by linarith)
-    (by push_cast; linarith)
-  have : NeZero q := ⟨by omega⟩
-  exact PowerFree.trees hc (PowerFree.treeBound_large hc hq
-    fun N hN => PowerFree.not_dvd_large hc hq (a := β-1) (by linarith)
-      (PowerFree.le_floor_add_one _) (PowerFree.floor_add_one_le (by linarith)) hN) n choices h
-
-/-- Exponents `3 < β < 31/8`, three letters. -/
-theorem exponent_three (β : ℝ) (h3 : 3 < β) (hβ : β < 31/8)
-    (n : ℕ) (α : Type) (choices : List α → Finset α)
-    (h : ∀ u : List α, u.length < n → (choices u).card = 3) :
-    Set.ncard {w : List (Fin 3) | w.length = n ∧ ExponentFree β w} ≤
-      Set.ncard {w ∈ paths choices n | ExponentFree β w} := by
-  unfold ExponentFree HasPeriod
-  simp only [← PowerFree.good_ceil_iff (show 1 ≤ β by linarith)]
-  have hc := PowerFree.matchSeq_ceil (μ := 2) (a := β-1) (by omega) (by linarith)
-    (by push_cast; linarith)
-  refine PowerFree.trees hc (PowerFree.treeBound_three hc
-    fun N hN => PowerFree.not_dvd_three (a := β-1) (by linarith) (fun p hp => ?_)
-      (fun p => Nat.le_ceil _) (PowerFree.ceil_le_add_one (by linarith)) hN) n choices h
-  have : (1:ℝ) ≤ p := by exact_mod_cast hp
-  simp only [Nat.lt_ceil]
-  push_cast
-  nlinarith
-
-/-- Exponents `3⁺ ≤ β⁺ < 31/8`, three letters. -/
-theorem exponent_plus_three (β : ℝ) (h3 : 3 ≤ β) (hβ : β < 31/8)
-    (n : ℕ) (α : Type) (choices : List α → Finset α)
-    (h : ∀ u : List α, u.length < n → (choices u).card = 3) :
-    Set.ncard {w : List (Fin 3) | w.length = n ∧ ExponentPlusFree β w} ≤
-      Set.ncard {w ∈ paths choices n | ExponentPlusFree β w} := by
-  unfold ExponentPlusFree HasPeriod
-  simp only [← PowerFree.good_floor_iff (show 1 ≤ β by linarith)]
-  have hc := PowerFree.matchSeq_floor (μ := 2) (a := β-1) (by omega) (by linarith)
-    (by push_cast; linarith)
-  refine PowerFree.trees hc (PowerFree.treeBound_three hc
-    fun N hN => PowerFree.not_dvd_three (a := β-1) (by linarith) (fun p hp => ?_)
-      (PowerFree.le_floor_add_one _) (PowerFree.floor_add_one_le (by linarith)) hN) n choices h
-  have : 2 * p ≤ ⌊(β-1)*p⌋₊ := by
-    apply Nat.le_floor
-    push_cast
-    nlinarith [Nat.cast_nonneg (α := ℝ) p]
-  change 2*p < ⌊(β-1)*p⌋₊ + 1
-  omega
+  refine trees_of_exponentSeq (PowerFree.exponentSeq_floor (by linarith))
+    (hq.imp (fun h => ⟨h.1, by linarith [h.2]⟩) fun h => ⟨h.1, by linarith [h.2]⟩) n α
+    (fun h3 => ?_) choices h
+  rcases lt_or_ge β (5/2) with h4 | h4
+  · exact PowerFree.treeBound_floor_low (by linarith) (by linarith) (Fintype.card_fin 3)
+  · exact PowerFree.treeBound_slope (PowerFree.slopeSeq_floor (by linarith) h3)
+      (Fintype.card_fin 3)
 
 end Check
 
@@ -308,7 +314,5 @@ end Check
 #print axioms Check.cube_free
 #print axioms Check.power_free_below
 #print axioms Check.overlap_free
-#print axioms Check.exponent_large
-#print axioms Check.exponent_plus_large
-#print axioms Check.exponent_three
-#print axioms Check.exponent_plus_three
+#print axioms Check.exponent_free
+#print axioms Check.exponent_plus_free

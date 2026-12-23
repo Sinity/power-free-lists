@@ -11,10 +11,8 @@
     "Check.cube_free",
     "Check.power_free_below",
     "Check.overlap_free",
-    "Check.exponent_large",
-    "Check.exponent_plus_large",
-    "Check.exponent_three",
-    "Check.exponent_plus_three"
+    "Check.exponent_free",
+    "Check.exponent_plus_free"
   ],
   "definition_names": [],
   "permitted_axioms": [
