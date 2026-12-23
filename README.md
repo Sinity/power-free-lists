@@ -2,7 +2,7 @@
 
 [Paper (PDF)](paper/power-free-lists.pdf) · [Statements and definitions with proofs: `Check.lean`](Check.lean) · [Statements only: `Challenge.lean`](Challenge.lean) · [Hexagon 2612.06314](https://hexagonmath.org/2612.06314) · [Diderot](https://projectdiderot.com/papers/8aa677f3-23ad-43c6-a677-c3ae2935dc65)
 
-Diderot has version 4 of the paper, Hexagon version 3 until version 4 appears there.
+Diderot has version 4 of the paper, Hexagon version 3, until version 5 appears there.
 
 A word is *cube-free* if no block stands three times in a row: `0010011` is cube-free, `01000` is not. Suppose that at every step someone offers a list of *q* letters, which may depend on everything written so far, and the next letter must come from the list. Which lists leave the fewest cube-free words?
 
@@ -40,15 +40,33 @@ The *exponent* of a word is its length divided by a period, so squares have expo
 |---|---|
 | `Check.fixed_lists_eq` | one list for each position: in the cases of Theorem 1 only equal lists leave the fewest words, from the first length at which a word is excluded |
 | `Check.power_free_eq` | the same for *k*-th powers: *k* ≥ 3 for *q* ≥ 3, *k* ≥ 4 for *q* = 2 |
-| `Check.exponent_free_eq`, `Check.exponent_plus_free_eq` | the same for all exponents β in the ranges of `Check.exponent_free` and `Check.exponent_plus_free`, but only β ≥ 4 for *q* = 2 |
+| `Check.exponent_free_eq`, `Check.exponent_plus_free_eq` | the same for all exponents β in the ranges of `Check.exponent_free` and `Check.exponent_plus_free` |
 | `Check.growth`, `Check.growth_nil` | a lower bound for the growth of the number of words, for any lists |
 | `Check.long_words` | words of every length without exponents above 1 + 1/*t* from lists of *q* ≥ *t* + 2√*t* letters |
 | `Check.five_thirds`, `Check.eight_fifths`, `Check.eight_fifths_plus`, `Check.three_halves_plus` | below exponent 2, *q* = 3 and length 8: some lists leave 24 words, a constant list 30 |
 | `Check.three_halves`, `Check.seven_fifths_plus` | *q* = 4 and length 9: 192 against 216 |
+| `Check.three_halves_five`, `Check.seven_fifths_plus_five`, `Check.four_thirds_plus_five`, `Check.five_fourths_plus_five`, `Check.four_thirds_five` | *q* = 5 and lengths 9 to 11: again fewer words than a constant list leaves |
 
-**Not in Lean:** growth rates, random letters, the bounds on the list repetition threshold, infinite words and circular words (Section 11); Lemma 19; Theorem 3 for *q* = 2 and exponents between 3 and 4; and the counterexamples for *q* = 5, which rest on two programs.
+[`CheckRandom.lean`](CheckRandom.lean) has Theorem 4. Random letters are given, and no letter ever has conditional probability above 1/*q*, whatever was written before:
 
-The proof is in [`PowerFree/`](PowerFree/), about 12,800 lines; [`PowerFree.lean`](PowerFree.lean) lists which lemma of the paper is which Lean theorem. It uses only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry` and no `native_decide`. `Challenge.lean` has the statements of `Check.lean` and `CheckMore.lean`, without proofs. General facts about words and trees are in [`LargeLists/`](LargeLists/), about 550 lines copied from [Square-free words from large lists](https://github.com/Sinity/square-free-large-lists), which treats squares. Version 2 of that paper, which this one cites, is available as a [PDF on GitHub](https://github.com/Sinity/square-free-large-lists/blob/3d6fb55/paper/square-free-large-lists.pdf) and on [Diderot](https://projectdiderot.com/papers/0f5d39a9-69c3-46f3-a5d4-be5349991059); its Hexagon number is [2612.06026](https://hexagonmath.org/2612.06026).
+| Lean name | Statement |
+|---|---|
+| `Check.random_letters` | the general step, for any property of words: if at least *T* paths have it in every tree with *q* letters after each word, the random word has it with probability at least *T*/*qⁿ* |
+| `Check.random_match_sequences`, `Check.random_power_free`, `Check.random_exponent_free`, `Check.random_exponent_plus_free` | the random word is good at least with the probability for independent uniform letters, in all cases of Theorems 1 and 2 |
+| `Check.random_match_sequences_eq`, `Check.random_power_free_eq`, `Check.random_exponent_free_eq`, `Check.random_exponent_plus_free_eq` | for independent letters there is equality only if they are uniform on one set of *q* letters, from the first length at which a word is excluded |
+
+[`CheckLimits.lean`](CheckLimits.lean) has results of Section 11:
+
+| Lean name | Statement |
+|---|---|
+| `Check.infinite_word` | an infinite word without exponents above 1 + 1/*t* from lists of *q* ≥ *t* + 2√*t* letters |
+| `Check.threshold` | an infinite word in which all exponents are smaller than 1 + 1/(√*q* − 1)², from lists of *q* ≥ 2 letters: the upper bound for the list repetition threshold |
+| `Check.growth_rate`, `Check.growth_rate_plus` | the growth rate exists, and the least numbers of words that lists can leave have the same one; exponents as in `Check.exponent_free` and `Check.exponent_plus_free` |
+| `Check.circular_square_free`, `Check.circular_exponent_free`, `Check.circular_exponent_plus_free` | Theorem 6, with one list for each place on the circle: at least the share 0.32 of the square-free words is square-free on the circle if *q* ≥ 5; for other exponents the shares are 0.7 (*q* ≥ 4, overlaps and exponents above 2) and 0.52 (*q* ≥ 3, exponents from 3 on) |
+
+**Not in Lean:** the lower bound for the list repetition threshold, which rests on the known values for one alphabet; Shur's formulas and numbers for the growth rates; the entries *q* = 6 and *q* = 20 of Table 7; the example with 360 and 408 at the end of Section 11; Lemma 19; and the counterexamples for *q* = 5 and lengths 13 and 14, which rest on two programs.
+
+The proof is in [`PowerFree/`](PowerFree/), about 14,400 lines; [`PowerFree.lean`](PowerFree.lean) lists which lemma of the paper is which Lean theorem. It uses only the axioms `propext`, `Classical.choice` and `Quot.sound`, with no `sorry` and no `native_decide`. `Challenge.lean` has the statements of these four files, without proofs. General facts about words and trees are in [`LargeLists/`](LargeLists/), about 550 lines copied from [Square-free words from large lists](https://github.com/Sinity/square-free-large-lists), which treats squares. Version 3 of that paper, which this one cites, is available as a [PDF on GitHub](https://github.com/Sinity/square-free-large-lists/blob/a481e60/paper/square-free-large-lists.pdf) and on [Diderot](https://projectdiderot.com/papers/c1dbc040-bc50-4b15-840d-39f0f1301377); its Hexagon number is [2612.06026](https://hexagonmath.org/2612.06026).
 
 ```sh
 lake exe cache get
@@ -57,7 +75,7 @@ export PATH="$(lean --print-prefix)/bin:$PATH"   # Comparator needs nanoda_bin f
 lake comparator --config comparator.json   # Challenge.lean against the proofs
 ```
 
-We built version 4 in an empty build directory, on our own machine. Only the three standard axioms occur. Comparator, NanoDa and con-ron accepted version 4 with all 24 theorems listed in `comparator.json`. New in this version: `Check.exponent_free` and `Check.exponent_plus_free` also cover two letters and exponents between 3 and 4. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
+We built version 5 in an empty build directory, on our own machine. Only the three standard axioms occur. Comparator, NanoDa and con-ron have not yet run on version 5; they accepted all 24 theorems that `comparator.json` listed in version 4. Lean and Mathlib are pinned at 4.37.1, and every file is a Lean module.
 
 ## Scripts
 

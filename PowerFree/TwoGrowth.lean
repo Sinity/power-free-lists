@@ -9,9 +9,9 @@ public import Mathlib.Tactic.IntervalCases
 # Two letters: growth
 
 For `c 1 = 3` and steps of at least 2 the counts grow at least by the factor `7/4` with each letter,
-at most half of the words begin with a repeated letter, and at most the share `139/250` with a new
-one. The induction starts with exact counts (`baseOk`); the step uses `lossBound` after the words
-`00`, `01` and `0001`.
+at most half of the words begin with a repeated letter, less than half from length 3 on, and at most
+the share `139/250` with a new one. The induction starts with exact counts (`baseOk`); the step uses
+`lossBound` after the words `00`, `01` and `0001`.
 -/
 
 namespace PowerFree
@@ -131,6 +131,7 @@ theorem W_eq (k : ℕ) : W c (Fin 2) (k+1) = F c [(0 : Fin 2), 0] k + F c [(0 : 
 structure Slow (c : ℕ → ℕ) (j : ℕ) : Prop where
   step : StepTo c j
   pair : ∀ k < j, 2 * F c [(0 : Fin 2), 0] k ≤ W c (Fin 2) (k+1)
+  strict : ∀ k < j, 2 ≤ k → 2 * F c [(0 : Fin 2), 0] k < W c (Fin 2) (k+1)
   change : ∀ k < j, 3 ≤ k → 250 * F c [(0 : Fin 2), 1] k ≤ 139 * W c (Fin 2) (k+1)
   upper : ∀ k < j, 4 ≤ k → 25 * W c (Fin 2) (k+1) ≤ 48 * W c (Fin 2) k
 
@@ -139,7 +140,8 @@ def Few (c : ℕ → ℕ) : Prop := ∀ n < 13, fewWords.getD n 0 ≤ W c (Fin 2
 
 theorem Slow.mono {i j : ℕ} (h : Slow c j) (hij : i ≤ j) : Slow c i :=
   ⟨fun k hk => h.step k (by omega), fun k hk => h.pair k (by omega),
-    fun k hk => h.change k (by omega), fun k hk => h.upper k (by omega)⟩
+    fun k hk => h.strict k (by omega), fun k hk => h.change k (by omega),
+    fun k hk => h.upper k (by omega)⟩
 
 theorem part_ge (a b n : ℕ) (hb : 0 < b) : (10:ℝ)^9 * (a / b * (4/7)^n) ≤ part a b n := by
   have h1 : a * 4^n * 10^9 < b * 7^n * (a * 4^n * 10^9 / (b * 7^n) + 1) :=
@@ -373,19 +375,32 @@ theorem Slow.succ (hK : Known c c₀ 4) (hw : Few c) {Q : ℕ} (hQ : 2 ≤ Q)
   have q2 := Nat.mul_le_mul_right (W c (Fin 2) j) o2
   have q3 := Nat.mul_le_mul_right (W c (Fin 2) j) o3
   have q4 := Nat.mul_le_mul_right (W c (Fin 2) (j-3)) o4
-  have e1 : W c (Fin 2) j ≤ 8 * W c (Fin 2) (j-3) := by omega
-  -- the words with `0 0 0 1` are at least the share `y`
+  have e1 : 25 * W c (Fin 2) j ≤ 192 * W c (Fin 2) (j-3) := by
+    have := h.upper (j-1) (by omega) (by omega)
+    rw [show j - 1 + 1 = j by omega] at this
+    omega
+  have e2 : 0 < W c (Fin 2) (j-3) := by
+    have h5 := h.step.ratio (i := j) le_rfl
+    rw [Nat.sub_self, W_zero hK.seq] at h5
+    have h6 : (0:ℝ) < W c (Fin 2) j :=
+      pos_of_mul_pos_right (one_pos.trans_le (by exact_mod_cast h5)) (by positivity)
+    have h7 : 0 < W c (Fin 2) j := by exact_mod_cast h6
+    omega
+  -- the words with `0 0 0 1` are more than the share `y`
   have q5 : 10^9 * d + z * W c (Fin 2) (j-3) ≥ 10^9 * W c (Fin 2) (j-3) := hz
-  have q6 : y * W c (Fin 2) j ≤ 10^9 * d := by
+  have q6 : y * W c (Fin 2) j < 10^9 * d := by
     have s1 := Nat.mul_le_mul_left y e1
     have s2 := Nat.mul_le_mul_right (W c (Fin 2) (j-3)) o3
     rw [Nat.add_mul] at s2
-    have s3 : y * (8 * W c (Fin 2) (j-3)) = 8 * y * W c (Fin 2) (j-3) := by ring
+    have s3 : y * (192 * W c (Fin 2) (j-3)) = 24 * (8 * y * W c (Fin 2) (j-3)) := by ring
+    have s4 : y * (25 * W c (Fin 2) j) = 25 * (y * W c (Fin 2) j) := by ring
+    rw [Nat.add_mul] at q4
     omega
-  have hab : a ≤ b := by
-    have : 10^9 * a ≤ 10^9 * b := by omega
-    exact Nat.le_of_mul_le_mul_left this (by norm_num)
-  refine ⟨fun k hk => ?_, fun k hk => ?_, fun k hk hk3 => ?_, fun k hk hk4 => ?_⟩
+  have hab : a < b := by
+    have : 10^9 * a < 10^9 * b := by omega
+    exact Nat.lt_of_mul_lt_mul_left this
+  refine ⟨fun k hk => ?_, fun k hk => ?_, fun k hk hk2 => ?_, fun k hk hk3 => ?_,
+    fun k hk hk4 => ?_⟩
   · rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hk) with rfl | hk
     · rw [Nat.add_mul] at q1
       omega
@@ -393,6 +408,9 @@ theorem Slow.succ (hK : Known c c₀ 4) (hw : Few c) {Q : ℕ} (hQ : 2 ≤ Q)
   · rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hk) with rfl | hk
     · omega
     · exact h.pair k hk
+  · rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hk) with rfl | hk
+    · omega
+    · exact h.strict k hk hk2
   · rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hk) with rfl | hk
     · omega
     · exact h.change k hk hk3
@@ -413,15 +431,17 @@ theorem slow_nine (hK : Known c c₀ 4) (h4 : ∀ p, 4 < p → 11 < p + c₀ p)
   unfold baseOk at hok
   rw [List.all_eq_true] at hok
   have h3 : ∀ k < 9, _ := fun k hk => of_decide_eq_true (hok k (List.mem_range.mpr hk))
-  refine ⟨fun k hk => ?_, fun k hk => ?_, fun k hk => ?_, fun k hk => ?_⟩
+  refine ⟨fun k hk => ?_, fun k hk => ?_, fun k hk => ?_, fun k hk => ?_, fun k hk => ?_⟩
   · rw [h1 k (by omega), h1 (k+1) (by omega)]
     exact (h3 k hk).1
   · rw [h2 0 k (by omega), h1 (k+1) (by omega)]
     exact (h3 k hk).2.1
-  · rw [h2 1 k (by omega), h1 (k+1) (by omega)]
+  · rw [h2 0 k (by omega), h1 (k+1) (by omega)]
     exact (h3 k hk).2.2.1
+  · rw [h2 1 k (by omega), h1 (k+1) (by omega)]
+    exact (h3 k hk).2.2.2.1
   · rw [h1 k (by omega), h1 (k+1) (by omega)]
-    exact (h3 k hk).2.2.2
+    exact (h3 k hk).2.2.2.2
 
 theorem few_of_known (hK : Known c c₀ K) : Few c := by
   have h1 : ∀ p, 1 ≤ p → least 0 1 p ≤ c p := fun p hp => by

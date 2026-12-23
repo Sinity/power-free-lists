@@ -57,6 +57,7 @@ def baseOk (c₀ : ℕ → ℕ) : Bool :=
   (List.range 9).all fun k =>
     decide (7 * low c₀ [0] k ≤ 4 * low c₀ [0] (k+1) ∧
       2 * low c₀ [0, 0] k ≤ low c₀ [0] (k+1) ∧
+      (2 ≤ k → 2 * low c₀ [0, 0] k < low c₀ [0] (k+1)) ∧
       (3 ≤ k → 250 * low c₀ [0, 1] k ≤ 139 * low c₀ [0] (k+1)) ∧
       (4 ≤ k → 25 * low c₀ [0] (k+1) ≤ 48 * low c₀ [0] k))
 

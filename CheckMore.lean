@@ -12,10 +12,12 @@ import Mathlib.Algebra.Order.Floor.Semifield
 The definitions are those of `Check.lean`.
 
 * `five_thirds`, `eight_fifths`, `eight_fifths_plus`, `three_halves_plus`, `three_halves`,
-  `seven_fifths_plus`: below exponent 2 constant lists do not always give the least number of words.
+  `seven_fifths_plus`, `three_halves_five`, `seven_fifths_plus_five`, `four_thirds_plus_five`,
+  `five_fourths_plus_five`, `four_thirds_five`: below exponent 2 constant lists do not
+  always give the least number of words.
 * `fixed_lists_eq`, `power_free_eq`, `exponent_free_eq`, `exponent_plus_free_eq`: if one list is
   fixed for each position, only equal lists attain the least number of words, from the first length
-  at which a word is excluded. For `q = 2` the exponents here start at 4.
+  at which a word is excluded.
 * `growth`, `growth_nil`: the number of good continuations grows at least by a constant factor.
 * `long_words`: words of every length without exponents above `1 + 1/t` from lists of `q` letters,
   if `t + 2 √t ≤ q`.
@@ -60,36 +62,21 @@ private theorem exponentPlusFree_iff {α : Type} (a b : ℕ) {β : ℝ} (hβ : �
     (by rw [hβ]; linarith [show (0:ℝ) ≤ a / b by positivity])]
   rfl
 
-private theorem fewer {c : ℕ → ℕ} {q n a b : ℕ} (names : List ℕ → List ℕ) (hq : q ≤ 5)
-    (h : ∀ v, (names v).Nodup ∧ (∀ i ∈ names v, i < 5) ∧ (names v).length = q)
-    (hab : PowerFree.count c (PowerFree.offer names) n [] = a ∧
-      PowerFree.count c (fun _ => List.range q) n [] = b) :
+private theorem fewer {c : ℕ → ℕ} {q n a b : ℕ} (hq : 1 ≤ q)
+    (hab : PowerFree.fewest c (q+1) true n [] 0 = a ∧ PowerFree.fewest c q false n [] 0 = b) :
     ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = q) ∧
       Set.ncard {w ∈ paths choices n | Good c w} = a ∧
       Set.ncard {w : List (Fin q) | w.length = n ∧ Good c w} = b := by
-  have h0 : ∀ a ∈ ([] : List ℕ), a < 5 := by simp
-  refine ⟨fun u => (PowerFree.offer names u.reverse).toFinset, fun u => ?_, ?_, ?_⟩
-  · rw [List.toFinset_card_of_nodup (PowerFree.offer_nodup (fun v => ⟨(h v).1, (h v).2.1⟩) _),
-      PowerFree.offer, List.length_map]
-    exact (h _).2.2
-  · have h1 := PowerFree.count_eq (c := c) (PowerFree.offer_lt fun v => (h v).2.1) n []
-      PowerFree.good_nil h0
-    rw [ncard_paths, ← hab.1, h1, List.reverse_nil]
-  · have h1 := PowerFree.count_eq (c := c) (lists := fun _ => List.range q)
-      (fun _ _ a ha => (List.mem_range.mp ha).trans_le hq) n [] PowerFree.good_nil h0
-    have h2 := constant c n ℕ (List.range q).toFinset
-    rw [ncard_paths, List.toFinset_card_of_nodup List.nodup_range, List.length_range] at h2
-    rw [← h2, ← hab.2, h1, List.reverse_nil]
-
-private theorem three (v : List ℕ) : (PowerFree.namesThree v).Nodup ∧
-    (∀ i ∈ PowerFree.namesThree v, i < 5) ∧ (PowerFree.namesThree v).length = 3 := by
-  unfold PowerFree.namesThree
-  split_ifs <;> decide
-
-private theorem four (v : List ℕ) : (PowerFree.namesFour v).Nodup ∧
-    (∀ i ∈ PowerFree.namesFour v, i < 5) ∧ (PowerFree.namesFour v).length = 4 := by
-  unfold PowerFree.namesFour
-  split_ifs <;> decide
+  obtain ⟨ch, h1, h2⟩ := PowerFree.exists_choices (c := c) (M := q+1) (by omega) true n [] 0
+    (Nat.zero_le _) (by simp) PowerFree.good_nil
+  obtain ⟨ch', h3, h4⟩ := PowerFree.exists_choices (c := c) hq false n [] 0
+    (Nat.zero_le _) (by simp) PowerFree.good_nil
+  have h5 : ch' = fun _ => Finset.range q := funext fun v =>
+    Finset.eq_of_subset_of_card_le (h3 v).2 (by rw [Finset.card_range]; exact (h3 v).1.ge)
+  refine ⟨ch, fun u => (h1 u).1, by rw [ncard_paths, ← hab.1]; exact h2, ?_⟩
+  have h6 := constant c n ℕ (Finset.range q)
+  rw [ncard_paths, Finset.card_range] at h6
+  rw [← h6, ← hab.2, ← h4, h5, List.reverse_nil]
 
 /-- Exponent `5/3`: some lists of three letters leave 24 words of length 8, one alphabet 30. -/
 theorem five_thirds : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 3) ∧
@@ -97,7 +84,7 @@ theorem five_thirds : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u)
     Set.ncard {w : List (Fin 3) | w.length = 8 ∧ ExponentFree (5/3) w} = 30 := by
   simp only [exponentFree_iff 2 (b := 3) (by norm_num)
     (by norm_num : (5/3 : ℝ) = 1 + (2:ℕ) / (3:ℕ))]
-  exact fewer _ (by norm_num) three PowerFree.count_five_thirds
+  exact fewer (by norm_num) PowerFree.count_five_thirds
 
 /-- Exponent `8/5`. -/
 theorem eight_fifths : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 3) ∧
@@ -105,21 +92,21 @@ theorem eight_fifths : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u
     Set.ncard {w : List (Fin 3) | w.length = 8 ∧ ExponentFree (8/5) w} = 30 := by
   simp only [exponentFree_iff 3 (b := 5) (by norm_num)
     (by norm_num : (8/5 : ℝ) = 1 + (3:ℕ) / (5:ℕ))]
-  exact fewer _ (by norm_num) three PowerFree.count_eight_fifths
+  exact fewer (by norm_num) PowerFree.count_eight_fifths
 
 /-- Exponent `8/5⁺`. -/
 theorem eight_fifths_plus : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 3) ∧
     Set.ncard {w ∈ paths choices 8 | ExponentPlusFree (8/5) w} = 24 ∧
     Set.ncard {w : List (Fin 3) | w.length = 8 ∧ ExponentPlusFree (8/5) w} = 30 := by
   simp only [exponentPlusFree_iff 3 5 (by norm_num : (8/5 : ℝ) = 1 + (3:ℕ) / (5:ℕ))]
-  exact fewer _ (by norm_num) three PowerFree.count_eight_fifths_plus
+  exact fewer (by norm_num) PowerFree.count_eight_fifths_plus
 
 /-- Exponent `3/2⁺`. -/
 theorem three_halves_plus : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 3) ∧
     Set.ncard {w ∈ paths choices 8 | ExponentPlusFree (3/2) w} = 24 ∧
     Set.ncard {w : List (Fin 3) | w.length = 8 ∧ ExponentPlusFree (3/2) w} = 30 := by
   simp only [exponentPlusFree_iff 1 2 (by norm_num : (3/2 : ℝ) = 1 + (1:ℕ) / (2:ℕ))]
-  exact fewer _ (by norm_num) three PowerFree.count_three_halves_plus
+  exact fewer (by norm_num) PowerFree.count_three_halves_plus
 
 /-- Exponent `3/2`: some lists of four letters leave 192 words of length 9, one alphabet 216. -/
 theorem three_halves : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 4) ∧
@@ -127,14 +114,51 @@ theorem three_halves : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u
     Set.ncard {w : List (Fin 4) | w.length = 9 ∧ ExponentFree (3/2) w} = 216 := by
   simp only [exponentFree_iff 1 (b := 2) (by norm_num)
     (by norm_num : (3/2 : ℝ) = 1 + (1:ℕ) / (2:ℕ))]
-  exact fewer _ (by norm_num) four PowerFree.count_three_halves
+  exact fewer (by norm_num) PowerFree.count_three_halves
 
 /-- Exponent `7/5⁺`. -/
 theorem seven_fifths_plus : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 4) ∧
     Set.ncard {w ∈ paths choices 9 | ExponentPlusFree (7/5) w} = 192 ∧
     Set.ncard {w : List (Fin 4) | w.length = 9 ∧ ExponentPlusFree (7/5) w} = 216 := by
   simp only [exponentPlusFree_iff 2 5 (by norm_num : (7/5 : ℝ) = 1 + (2:ℕ) / (5:ℕ))]
-  exact fewer _ (by norm_num) four PowerFree.count_seven_fifths_plus
+  exact fewer (by norm_num) PowerFree.count_seven_fifths_plus
+
+/-- Exponent `3/2` and lists of five letters. -/
+theorem three_halves_five : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 5) ∧
+    Set.ncard {w ∈ paths choices 9 | ExponentFree (3/2) w} = 17880 ∧
+    Set.ncard {w : List (Fin 5) | w.length = 9 ∧ ExponentFree (3/2) w} = 18000 := by
+  simp only [exponentFree_iff 1 (b := 2) (by norm_num)
+    (by norm_num : (3/2 : ℝ) = 1 + (1:ℕ) / (2:ℕ))]
+  exact fewer (by norm_num) PowerFree.count_three_halves_five
+
+/-- Exponent `7/5⁺` and lists of five letters. -/
+theorem seven_fifths_plus_five : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 5) ∧
+    Set.ncard {w ∈ paths choices 9 | ExponentPlusFree (7/5) w} = 17880 ∧
+    Set.ncard {w : List (Fin 5) | w.length = 9 ∧ ExponentPlusFree (7/5) w} = 18000 := by
+  simp only [exponentPlusFree_iff 2 5 (by norm_num : (7/5 : ℝ) = 1 + (2:ℕ) / (5:ℕ))]
+  exact fewer (by norm_num) PowerFree.count_seven_fifths_plus_five
+
+/-- Exponent `4/3⁺` and lists of five letters. -/
+theorem four_thirds_plus_five : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 5) ∧
+    Set.ncard {w ∈ paths choices 9 | ExponentPlusFree (4/3) w} = 16440 ∧
+    Set.ncard {w : List (Fin 5) | w.length = 9 ∧ ExponentPlusFree (4/3) w} = 16560 := by
+  simp only [exponentPlusFree_iff 1 3 (by norm_num : (4/3 : ℝ) = 1 + (1:ℕ) / (3:ℕ))]
+  exact fewer (by norm_num) PowerFree.count_four_thirds_plus_five
+
+/-- Exponent `5/4⁺` and lists of five letters. -/
+theorem five_fourths_plus_five : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 5) ∧
+    Set.ncard {w ∈ paths choices 10 | ExponentPlusFree (5/4) w} = 960 ∧
+    Set.ncard {w : List (Fin 5) | w.length = 10 ∧ ExponentPlusFree (5/4) w} = 1080 := by
+  simp only [exponentPlusFree_iff 1 4 (by norm_num : (5/4 : ℝ) = 1 + (1:ℕ) / (4:ℕ))]
+  exact fewer (by norm_num) PowerFree.count_five_fourths_plus_five
+
+/-- Exponent `4/3` and lists of five letters. -/
+theorem four_thirds_five : ∃ choices : List ℕ → Finset ℕ, (∀ u, (choices u).card = 5) ∧
+    Set.ncard {w ∈ paths choices 11 | ExponentFree (4/3) w} = 1200 ∧
+    Set.ncard {w : List (Fin 5) | w.length = 11 ∧ ExponentFree (4/3) w} = 1440 := by
+  simp only [exponentFree_iff 1 (b := 3) (by norm_num)
+    (by norm_num : (4/3 : ℝ) = 1 + (1:ℕ) / (3:ℕ))]
+  exact fewer (by norm_num) PowerFree.count_four_thirds_five
 
 /-! ## Growth for lists -/
 
@@ -203,7 +227,7 @@ private theorem fixed_eq_paths {α : Type} (c : ℕ → ℕ) (n : ℕ) (L : ℕ 
     simpa [hlt.le] using this
 
 private theorem fixed_iff {c : ℕ → ℕ} {μ q : ℕ} [NeZero q]
-    (hq : 3 ≤ q ∨ q = 2 ∧ ∀ p, 1 ≤ p → 3*p ≤ c p)
+    (hq : 3 ≤ q ∨ q = 2 ∧ ∀ p, 1 ≤ p → 2*p < c p)
     (hc : PowerFree.MatchSeq c μ) {α : Type} (hT : PowerFree.TreeBound c (Fin q) α)
     (hr : PowerFree.RunLt c (Fin q)) {n : ℕ} (hn : c 1 + 1 ≤ n) {L : ℕ → Finset α}
     (hL : ∀ i < n, (L i).card = q) :
@@ -250,20 +274,15 @@ theorem fixed_lists_eq (c : ℕ → ℕ) (h1 : 2 ≤ c 1) (q : ℕ)
     (PowerFree.treeBound_three_le hq hc fun N hN hdN => absurd hdN (hd N hN)) (runLt hq hc) hn hL
 
 private theorem exponentSeq_iff {c : ℕ → ℕ} {a : ℝ} (h : PowerFree.ExponentSeq a c) {q : ℕ}
-    (hq : 3 ≤ q ∧ 1 ≤ a ∨ q = 2 ∧ 3 ≤ a) {α : Type}
+    {α : Type} (hq : 3 ≤ q ∧ 1 ≤ a ∨ q = 2 ∧ PowerFree.TwoSeq c α)
     (low : a < 2 → PowerFree.TreeBound c (Fin 3) α ∧ PowerFree.RunLt c (Fin 3)) {n : ℕ}
     (hn : c 1 + 1 ≤ n) {L : ℕ → Finset α} (hL : ∀ i < n, (L i).card = q) :
     Set.ncard {w | w.length = n ∧ (∀ i a, w[i]? = some a → a ∈ L i) ∧ Good c w} =
       Set.ncard {w : List (Fin q) | w.length = n ∧ Good c w} ↔ ∀ i < n, L i = L 0 := by
   have : NeZero q := ⟨by omega⟩
-  rcases hq with ⟨hq, ha⟩ | ⟨rfl, ha⟩
+  rcases hq with ⟨hq, ha⟩ | ⟨rfl, h2⟩
   swap
-  · have ha' : ((3:ℕ):ℝ) ≤ a := by exact_mod_cast ha
-    have hc := h.matchSeq (μ := 3) (by norm_num) ha'
-    have h3 (p : ℕ) : 3*p ≤ c p := by
-      exact_mod_cast (mul_le_mul_of_nonneg_right ha p.cast_nonneg).trans (h.le p)
-    exact fixed_iff (.inr ⟨rfl, fun p _ => h3 p⟩) hc (h.treeBound_two ha)
-      (PowerFree.runLt_two hc (h3 1) (Fintype.card_fin 2)) hn hL
+  · exact fixed_iff (.inr ⟨rfl, fun _ => h2.lt⟩) h2.seq h2.treeBound h2.runLt hn hL
   have hc := h.matchSeq (μ := 1) le_rfl (by exact_mod_cast ha)
   rcases Nat.eq_or_lt_of_le hq with rfl | hq4
   · rcases lt_or_ge a 2 with ha2 | ha2
@@ -290,13 +309,14 @@ theorem power_free_eq (k q : ℕ) (hq : 3 ≤ q ∧ 3 ≤ k ∨ q = 2 ∧ 4 ≤ 
       Set.ncard {w : List (Fin q) | w.length = n ∧ KthPowerFree k w} ↔ ∀ i < n, L i = L 0 := by
   simp only [kthPowerFree_iff (show 1 ≤ k by omega), ← good_iff]
   have h2 : (2:ℝ) ≤ (k-1 : ℕ) := by exact_mod_cast (show 2 ≤ k-1 by omega)
-  exact exponentSeq_iff (PowerFree.exponentSeq_mul (m := k-1) (by omega))
-    (hq.imp (fun h => ⟨h.1, by linarith⟩) fun h => ⟨h.1, by exact_mod_cast (by omega : 3 ≤ k-1)⟩)
+  have hs := PowerFree.exponentSeq_mul (m := k-1) (by omega)
+  exact exponentSeq_iff hs (hq.imp (fun h => ⟨h.1, by linarith⟩)
+      fun h => ⟨h.1, hs.twoSeq (by exact_mod_cast (by omega : 3 ≤ k-1))⟩)
     (fun h => absurd h2 (not_le.mpr h)) (by omega) hL
 
-/-- `β`-free words: `β > 2` for three or more letters, and `β ≥ 4` for two letters. From `n = ⌈β⌉`
+/-- `β`-free words: `β > 2` for three or more letters, and `β > 3` for two letters. From `n = ⌈β⌉`
 on, some words of length `n` are excluded. -/
-theorem exponent_free_eq (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 ∧ 4 ≤ β) (n : ℕ)
+theorem exponent_free_eq (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 ∧ 3 < β) (n : ℕ)
     (hn : β ≤ n) (α : Type) (L : ℕ → Finset α) (hL : ∀ i < n, (L i).card = q) :
     Set.ncard {w | w.length = n ∧ (∀ i a, w[i]? = some a → a ∈ L i) ∧ ExponentFree β w} =
       Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentFree β w} ↔ ∀ i < n, L i = L 0 := by
@@ -304,7 +324,8 @@ theorem exponent_free_eq (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2
   unfold ExponentFree HasPeriod
   simp only [← PowerFree.good_ceil_iff (show 1 ≤ β by linarith), ← good_iff]
   refine exponentSeq_iff (PowerFree.exponentSeq_ceil (by linarith))
-    (hq.imp (fun h => ⟨h.1, by linarith⟩) fun h => ⟨h.1, by linarith [h.2]⟩) (fun h3 => ?_) ?_ hL
+    (hq.imp (fun h => ⟨h.1, by linarith⟩)
+      fun h => ⟨h.1, PowerFree.twoSeq_ceil (by linarith [h.2])⟩) (fun h3 => ?_) ?_ hL
   · rcases le_or_gt β (5/2) with h4 | h4
     · exact low_facts (PowerFree.almostAdd_ceil (by linarith) (by linarith))
     · exact slope_facts (PowerFree.slopeSeq_ceil (by linarith) h3.le)
@@ -315,9 +336,9 @@ theorem exponent_free_eq (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2
     linarith
   omega
 
-/-- `β⁺`-free words: `β ≥ 2` for three or more letters, and `β ≥ 4` for two letters. For `β = 2`
+/-- `β⁺`-free words: `β ≥ 2` for three or more letters, and `β ≥ 3` for two letters. For `β = 2`
 these are the overlap-free words. -/
-theorem exponent_plus_free_eq (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q = 2 ∧ 4 ≤ β) (n : ℕ)
+theorem exponent_plus_free_eq (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q = 2 ∧ 3 ≤ β) (n : ℕ)
     (hn : β < n) (α : Type) (L : ℕ → Finset α) (hL : ∀ i < n, (L i).card = q) :
     Set.ncard {w | w.length = n ∧ (∀ i a, w[i]? = some a → a ∈ L i) ∧ ExponentPlusFree β w} =
       Set.ncard {w : List (Fin q) | w.length = n ∧ ExponentPlusFree β w} ↔
@@ -326,7 +347,8 @@ theorem exponent_plus_free_eq (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β �
   unfold ExponentPlusFree HasPeriod
   simp only [← PowerFree.good_floor_iff (show 1 ≤ β by linarith), ← good_iff]
   refine exponentSeq_iff (PowerFree.exponentSeq_floor (by linarith))
-    (hq.imp (fun h => ⟨h.1, by linarith⟩) fun h => ⟨h.1, by linarith [h.2]⟩) (fun h3 => ?_) ?_ hL
+    (hq.imp (fun h => ⟨h.1, by linarith⟩)
+      fun h => ⟨h.1, PowerFree.twoSeq_floor (by linarith [h.2])⟩) (fun h3 => ?_) ?_ hL
   · rcases lt_or_ge β (5/2) with h4 | h4
     · exact low_facts (PowerFree.almostAdd_floor (by linarith) (by linarith))
     · exact slope_facts (PowerFree.slopeSeq_floor (by linarith) h3)
@@ -345,6 +367,11 @@ end Check
 #print axioms Check.three_halves_plus
 #print axioms Check.three_halves
 #print axioms Check.seven_fifths_plus
+#print axioms Check.three_halves_five
+#print axioms Check.seven_fifths_plus_five
+#print axioms Check.four_thirds_plus_five
+#print axioms Check.five_fourths_plus_five
+#print axioms Check.four_thirds_five
 #print axioms Check.growth
 #print axioms Check.growth_nil
 #print axioms Check.long_words

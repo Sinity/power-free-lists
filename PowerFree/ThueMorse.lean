@@ -7,11 +7,12 @@ public import PowerFree.Basic
 /-!
 # A good word over two letters with a long run
 
-Let `c p ≥ 3 p`, so that all forbidden powers contain cubes. The Thue-Morse sequence `tm` has no
-cubes (`tm_no_cube`). It contains `z y y z` at every multiple of 4. If this `y y` is replaced by a
-run of `c 1 ≥ 3` letters `y`, the word is still good (`stretch_good`). A power that contains a `z`
-next to the run and has a period of at most `c 1` would move this `z` into the run. In all other
-cases a cube lies on one side of the run.
+Let `c p > 2 p`, so that all forbidden powers contain overlaps, that is `2 p + 1` letters with
+period `p`. The Thue-Morse sequence `tm` has none (`tm_no_overlap`). It contains
+`z y y z` at every multiple of 4. If this `y y` is replaced by a run of `c 1 ≥ 3` letters `y`, the
+word is still good (`stretch_good`). A power that contains a `z` next to the run and has a period of
+at most `c 1` would move this `z` into the run. In all other cases an overlap lies on one side of
+the run.
 
 * `exists_good_run`: good words of every length with a run of `c 1` letters at every place.
 -/
@@ -38,18 +39,21 @@ theorem tm_odd (n : ℕ) : tm (2*n+1) = !tm n := by
   rw [tm, ite_eq_right (by omega), show (2*n+1)/2 = n by omega, show (2*n+1)%2 = 1 by omega]
   simp
 
-theorem tm_no_cube (p : ℕ) (hp : 0 < p) (s : ℕ) : ¬ ∀ j < 2*p, tm (s+j) = tm (s+j+p) := by
+theorem tm_no_overlap (p : ℕ) (hp : 0 < p) (s : ℕ) : ¬ ∀ j ≤ p, tm (s+j) = tm (s+j+p) := by
   induction p using Nat.strong_induction_on generalizing s with
   | _ p ih =>
   intro h
   rcases Nat.even_or_odd' p with ⟨r, rfl | rfl⟩
-  · refine ih r (by omega) (by omega) ((s+1)/2) fun j hj => ?_
-    have h1 := h (2*((s+1)/2 + j) - s) (by omega)
-    rwa [show s + (2*((s+1)/2 + j) - s) = 2*((s+1)/2 + j) by omega, tm_even,
-      show 2*((s+1)/2 + j) + 2*r = 2*((s+1)/2 + j + r) by omega, tm_even] at h1
+  · refine ih r (by omega) (by omega) (s/2) fun j hj => ?_
+    have h1 := h (2*j) (by omega)
+    rcases Nat.even_or_odd' s with ⟨t, rfl | rfl⟩
+    · rwa [← Nat.mul_add, ← Nat.mul_add, tm_even, tm_even, show t + j = 2*t/2 + j by omega] at h1
+    · rw [show 2*t + 1 + 2*j = 2*(t+j) + 1 by omega,
+        show 2*(t+j) + 1 + 2*r = 2*(t+j+r) + 1 by omega, tm_odd, tm_odd, Bool.not_inj_iff] at h1
+      rwa [show (2*t+1)/2 = t by omega]
   · -- Neighbours differ, first at the even places, and by the period at all places.
     have even (i : ℕ) : tm (2*i+1) = !tm (2*i) := by rw [tm_odd, tm_even]
-    have next (j : ℕ) (hj : j + 1 < 2*(2*r+1)) : tm (s+j+1) = !tm (s+j) := by
+    have next (j : ℕ) (hj : j + 1 ≤ 2*r+1) : tm (s+j+1) = !tm (s+j) := by
       rcases Nat.even_or_odd' (s+j) with ⟨i, hi | hi⟩
       · rw [hi, even]
       · have h1 := h j (by omega)
@@ -57,7 +61,7 @@ theorem tm_no_cube (p : ℕ) (hp : 0 < p) (s : ℕ) : ¬ ∀ j < 2*p, tm (s+j) =
         rw [show s + (j+1) + (2*r+1) = 2*(i+r+1) + 1 by omega, even] at h2
         rw [show s + j + (2*r+1) = 2*(i+r+1) by omega] at h1
         rw [show s + j + 1 = s + (j+1) by omega, h2, h1]
-    have all (j : ℕ) (hj : j < 2*(2*r+1)) : tm (s+j) = xor (tm s) (decide (j % 2 = 1)) := by
+    have all (j : ℕ) (hj : j ≤ 2*r+1) : tm (s+j) = xor (tm s) (decide (j % 2 = 1)) := by
       induction j with
       | zero => simp
       | succ j ih =>
@@ -66,7 +70,7 @@ theorem tm_no_cube (p : ℕ) (hp : 0 < p) (s : ℕ) : ¬ ∀ j < 2*p, tm (s+j) =
         · simp [h1, show (j+1) % 2 = 1 by omega]
         · simp [h1, show (j+1) % 2 = 0 by omega]
     have h1 := h 0 (by omega)
-    rw [Nat.add_zero, all (2*r+1) (by omega), show (2*r+1) % 2 = 1 by omega] at h1
+    rw [Nat.add_zero, all (2*r+1) le_rfl, show (2*r+1) % 2 = 1 by omega] at h1
     simp at h1
 
 /-! ## A longer run -/
@@ -110,16 +114,17 @@ theorem stretch_after : stretch b d (b+d) = tm b := by
   rw [stretch_right hd (by omega), show 4*b+3+(b+d)-(b+d) = 2*(2*b+1)+1 by omega, tm_odd, tm_odd,
     Bool.not_not]
 
-/-- No cube ends before the third place of the run or begins after the third place from its end. -/
-theorem stretch_no_cube {a p : ℕ} (hp : 0 < p) (ha : a + 3*p ≤ b + 2 ∨ b + d ≤ a + 2) :
-    ¬ ∀ j < 2*p, stretch b d (a+j) = stretch b d (a+j+p) := by
+/-- No overlap ends before the third place of the run or begins after the third place from its
+end. -/
+theorem stretch_no_overlap {a p : ℕ} (hp : 0 < p) (ha : a + 2*p + 1 ≤ b + 2 ∨ b + d ≤ a + 2) :
+    ¬ ∀ j ≤ p, stretch b d (a+j) = stretch b d (a+j+p) := by
   intro h
   rcases ha with ha | ha
-  · refine tm_no_cube p hp (3*b+1+a) fun j hj => ?_
+  · refine tm_no_overlap p hp (3*b+1+a) fun j hj => ?_
     have h1 := h j hj
     rw [stretch_left hd (by omega), stretch_left hd (by omega)] at h1
     rwa [Nat.add_assoc _ a j, Nat.add_assoc _ (a+j) p]
-  · refine tm_no_cube p hp (4*b+3+a-(b+d)) fun j hj => ?_
+  · refine tm_no_overlap p hp (4*b+3+a-(b+d)) fun j hj => ?_
     have h1 := h j hj
     rw [stretch_right hd (by omega), stretch_right hd (by omega)] at h1
     rwa [show 4*b+3+a-(b+d)+j = 4*b+3+(a+j)-(b+d) by omega,
@@ -128,7 +133,7 @@ theorem stretch_no_cube {a p : ℕ} (hp : 0 < p) (ha : a + 3*p ≤ b + 2 ∨ b +
 end
 
 /-- The stretched sequence has no forbidden powers. -/
-theorem stretch_good (hc : ∀ p, 1 ≤ p → 3*p ≤ c p) (h1 : ∀ p, 1 ≤ p → c 1 ≤ c p) (b : ℕ)
+theorem stretch_good (hc : ∀ p, 1 ≤ p → 2*p < c p) (h1 : ∀ p, 1 ≤ p → c 1 ≤ c p) (b : ℕ)
     {s p : ℕ} (hp : 0 < p) :
     ¬ ∀ i < c p, stretch b (c 1) (s+i) = stretch b (c 1) (s+p+i) := by
   intro h
@@ -139,12 +144,12 @@ theorem stretch_good (hc : ∀ p, 1 ≤ p → 3*p ≤ c p) (h1 : ∀ p, 1 ≤ p 
       stretch b (c 1) x = stretch b (c 1) (x+p) := by
     have := h (x-s) (by omega)
     rwa [show s + (x-s) = x by omega, show s + p + (x-s) = x + p by omega] at this
-  have cube {a : ℕ} (ha : s ≤ a) (ha' : a + 2*p ≤ s + c p)
-      (hab : a + 3*p ≤ b + 2 ∨ b + c 1 ≤ a + 2) : False :=
-    stretch_no_cube hd hp hab fun j hj => same (by omega) (by omega)
+  have overlap {a : ℕ} (ha : s ≤ a) (ha' : a + p < s + c p)
+      (hab : a + 2*p + 1 ≤ b + 2 ∨ b + c 1 ≤ a + 2) : False :=
+    stretch_no_overlap hd hp hab fun j hj => same (by omega) (by omega)
   have triple {a : ℕ} (hab : a + 3 ≤ b + 2 ∨ b + c 1 ≤ a + 2)
       (ha : ∀ j < 3, stretch b (c 1) (a+j) = !tm b) : False :=
-    stretch_no_cube hd one_pos (by omega) fun j hj => by
+    stretch_no_overlap hd one_pos (by omega) fun j hj => by
       rw [ha j (by omega), Nat.add_assoc, ha (j+1) (by omega)]
   have before (hs : s < b) (hp' : p ≤ c 1) (hx : b - 1 < s + c p) : False := by
     have h5 := same (x := b-1) (by omega) hx
@@ -163,9 +168,9 @@ theorem stretch_good (hc : ∀ p, 1 ≤ p → 3*p ≤ c p) (h1 : ∀ p, 1 ≤ p 
       · exact before hs hp' (by omega)
     · rcases Nat.lt_or_ge (b-1) (s + c p) with h5 | h5
       · exact before hs (by omega) h5
-      · exact cube le_rfl (by omega) (by omega)
+      · exact overlap le_rfl (by omega) (by omega)
   · rcases Nat.lt_or_ge (b + c 1) (s + p) with h5 | h5
-    · exact cube (a := s+p) (by omega) (by omega) (by omega)
+    · exact overlap (a := s+p) (by omega) (by omega) (by omega)
     · have h6 := same (x := b + c 1 - p) (by omega) (by omega)
       rw [show b + c 1 - p + p = b + c 1 by omega, stretch_after hd,
         stretch_run (by omega) (by omega)] at h6
@@ -173,7 +178,7 @@ theorem stretch_good (hc : ∀ p, 1 ≤ p → 3*p ≤ c p) (h1 : ∀ p, 1 ≤ p 
 
 /-- **A good word with a run.** For two letters `y` and `z` there is a good word with `b` letters
 before a run of `c 1` letters `y`, then `z` and `k` more letters. -/
-theorem exists_good_run (hc : ∀ p, 1 ≤ p → 3*p ≤ c p) (h1 : ∀ p, 1 ≤ p → c 1 ≤ c p) {y z : α}
+theorem exists_good_run (hc : ∀ p, 1 ≤ p → 2*p < c p) (h1 : ∀ p, 1 ≤ p → c 1 ≤ c p) {y z : α}
     (hyz : y ≠ z) (b k : ℕ) : ∃ t v : List α, t.length = b ∧ v.length = k ∧
       (∀ a ∈ t, a = y ∨ a = z) ∧ (∀ a ∈ v, a = y ∨ a = z) ∧
         Good c (t ++ List.replicate (c 1) y ++ [z] ++ v) := by

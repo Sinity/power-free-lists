@@ -1,6 +1,6 @@
 module
 
-public import PowerFree.TwoPayers
+public import PowerFree.TwoGaps
 
 @[expose] public section
 
@@ -13,7 +13,7 @@ public import PowerFree.TwoPayers
 
 namespace PowerFree
 
-variable {α : Type} {c : ℕ → ℕ}
+variable {c : ℕ → ℕ}
 
 /-- The values `c p` are the next integers after `(2 + ε) p`, for some `ε` between `l` and `r`. -/
 structure Near (c : ℕ → ℕ) (l r : ℝ) : Prop where
@@ -59,11 +59,11 @@ structure Accepted (a b K Q : ℕ) : Prop where
   old₂ : oldOk (least a b) K Q 2 = true
 
 /-- The class from `a / b` to `a' / b'`, whose sequences agree up to period `K`. -/
-theorem Accepted.treeBound {a b a' b' K Q : ℕ} (h : Accepted a b K Q) (hab : a < b) (hb' : 0 < b')
+theorem Accepted.toClass {a b a' b' K Q : ℕ} (h : Accepted a b K Q) (hab : a < b) (hb' : 0 < b')
     (hK : 4 ≤ K) (hQ : 2 ≤ Q) (heq : ∀ p ≤ K, a' * p ≤ b' * (a * p / b + 1))
     (hlong : least a b 4 = 12 → least a b 2 = 6 ∧ least a b 3 = 9 ∧ 14 ≤ least a b 5 ∧
       17 ≤ least a b 6 ∧ 20 ≤ least a b 7 ∧ 23 ≤ least a b 8)
-    (hc : Near c (a / b) (a' / b')) : TreeBound c (Fin 2) α := by
+    (hc : Near c (a / b) (a' / b')) : Class c (least a b) K Q := by
   have hb : (0:ℝ) < b := by exact_mod_cast (Nat.zero_le a).trans_lt hab
   have hb'' : (0:ℝ) < b' := by exact_mod_cast hb'
   have hle : ∀ p, 1 ≤ p → least a b p ≤ c p := fun p hp => by
@@ -95,8 +95,7 @@ theorem Accepted.treeBound {a b a' b' K Q : ℕ} (h : Accepted a b K Q) (hab : a
     omega
   have hone : c 1 = 3 := by
     rw [heq' 1 le_rfl (by omega), least, Nat.mul_one a, Nat.div_eq_of_lt hab]
-  refine Class.treeBound (c₀ := least a b) (K := K) (Q := Q)
-    ⟨⟨hc.seq, hone, hle, heq'⟩, ⟨hK, hQ, fun p hp => by
+  refine ⟨⟨hc.seq, hone, hle, heq'⟩, ⟨hK, hQ, fun p hp => by
       unfold least
       generalize a*p/b = q
       omega, fun N i _ => by

@@ -24,7 +24,7 @@ had (`le_of_minimal`). If `s ≥ c 1`, let `u` end with `c 1` letters `y`. Then 
 has at least as many as `u z` over `D` (`le_countFrom_below`), and `u z` begins a stretched
 Thue-Morse word. If `s < c 1`, let `u = y ^ s`. Then `u y` has fewer than `u x`: this is `RunLt`,
 proved in `Rates.runLt`, in `LowSeq.runLt` for three letters and exponents up to `5/2`, and in
-`runLt_two` for two letters.
+`runLt_two` and `Class.runLt` for two letters.
 -/
 
 namespace PowerFree
@@ -202,13 +202,6 @@ theorem replace_child {u : List α} {x y : α} (hu : Path choices [] u) (hx : x 
   change A'.card + _ ≤ A.card + _
   omega
 
-theorem countFrom_congr {h : List α} (hh : ∀ v, choices (h ++ v) = choices' (h ++ v)) (k : ℕ) :
-    countFrom c choices h k = countFrom c choices' h k := by
-  unfold countFrom
-  congr 1
-  ext v
-  simp only [mem_filter, mem_continuations, Path, hh]
-
 /-- The same letters are offered every time after `h`, and `e` names them. -/
 theorem countFrom_le_F [Fintype β] {D : Finset α} {h : List α} (hh : ∀ a ∈ h, a ∈ D)
     (hD : ∀ v, choices (h ++ v) = D) {e : α → β} {g : β → α} (hg : ∀ a ∈ D, g (e a) = a) (k : ℕ) :
@@ -347,7 +340,7 @@ theorem le_countFrom_below {q : ℕ} [NeZero q] (hc : MatchSeq c μ) (hT : TreeB
 
 /-- **Equality for fixed lists.** If at least one good word is excluded at all, that is for
 `n ≥ c 1 + 1`, only equal lists leave as few good words as one alphabet. -/
-theorem fixed_eq {q : ℕ} [NeZero q] (hq : 3 ≤ q ∨ q = 2 ∧ ∀ p, 1 ≤ p → 3*p ≤ c p)
+theorem fixed_eq {q : ℕ} [NeZero q] (hq : 3 ≤ q ∨ q = 2 ∧ ∀ p, 1 ≤ p → 2*p < c p)
     (hc : MatchSeq c μ) (hT : TreeBound c (Fin q) α) (hr : RunLt c (Fin q))
     {n : ℕ} (hn : c 1 + 1 ≤ n) {L : ℕ → Finset α}
     (hL : ∀ i < n, (L i).card = q)

@@ -32,9 +32,9 @@ theorem old1 : oldOk (least 2 3) 4 6 1 = true := by decide +kernel
 
 theorem old2 : oldOk (least 2 3) 4 6 2 = true := by decide +kernel
 
-theorem treeBound {α : Type} {c : ℕ → ℕ}
-    (hc : Near c ((2 : ℕ) / (3 : ℕ)) ((3 : ℕ) / (4 : ℕ))) : TreeBound c (Fin 2) α :=
-  Accepted.treeBound (K := 4) (Q := 6)
+theorem toClass {c : ℕ → ℕ}
+    (hc : Near c ((2 : ℕ) / (3 : ℕ)) ((3 : ℕ) / (4 : ℕ))) : Class c (least 2 3) 4 6 :=
+  Accepted.toClass
     ⟨base, growth, words, ret1, ret2, ret3, small1, small2, small3, old1, old2⟩
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by decide) (by decide) hc
 

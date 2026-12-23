@@ -281,10 +281,10 @@ theorem exponent_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 < β ∨ q = 2 �
   simp only [← PowerFree.good_ceil_iff (show 1 ≤ β by linarith)]
   refine trees_of_exponentSeq (PowerFree.exponentSeq_ceil (by linarith))
     (hq.imp (fun h => ⟨h.1, by linarith⟩) fun h => ⟨h.1, by linarith [h.2]⟩) n α
-    (fun h2 => PowerFree.treeBound_ceil_two (by
+    (fun h2 => (PowerFree.twoSeq_ceil (by
       rcases hq with ⟨h3, -⟩ | ⟨-, h3⟩
       · omega
-      · linarith))
+      · linarith)).treeBound)
     (fun h3 => ?_) choices h
   rcases le_or_gt β (5/2) with h4 | h4
   · exact PowerFree.treeBound_ceil_low (by linarith) (by linarith) (Fintype.card_fin 3)
@@ -302,10 +302,10 @@ theorem exponent_plus_free (β : ℝ) (q : ℕ) (hq : 3 ≤ q ∧ 2 ≤ β ∨ q
   simp only [← PowerFree.good_floor_iff (show 1 ≤ β by linarith)]
   refine trees_of_exponentSeq (PowerFree.exponentSeq_floor (by linarith))
     (hq.imp (fun h => ⟨h.1, by linarith [h.2]⟩) fun h => ⟨h.1, by linarith [h.2]⟩) n α
-    (fun h2 => PowerFree.treeBound_floor_two (by
+    (fun h2 => (PowerFree.twoSeq_floor (by
       rcases hq with ⟨h3, -⟩ | ⟨-, h3⟩
       · omega
-      · linarith))
+      · linarith)).treeBound)
     (fun h3 => ?_) choices h
   rcases lt_or_ge β (5/2) with h4 | h4
   · exact PowerFree.treeBound_floor_low (by linarith) (by linarith) (Fintype.card_fin 3)

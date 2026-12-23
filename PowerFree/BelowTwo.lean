@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Data.List.GetD
+public import Mathlib.Logic.Equiv.Basic
 public import PowerFree.Doubled
 public import PowerFree.Main
 
@@ -9,11 +10,13 @@ public import PowerFree.Main
 /-!
 # Counting good words by evaluation
 
-`count` counts the good words that follow given lists, letter by letter. It is used for
-exponents below 2, where some lists leave fewer good words than constant lists.
-
-The lists are given by names of letters. The letters of a word are named `0, 1, 2, …` in the order
-of their first appearance, and then come letters that have not been used.
+For exponents below 2 some lists leave fewer good words than constant lists. `fewest` counts the
+good words that follow such lists. It goes through the words up to the names of the letters: a word
+has the letters `0, …, b-1`, and all other letters have the same number of good continuations
+(`countFrom_map`), so only the letter `b` is tried. After each word all but one of `M` letters are
+offered, and the letter with the most good continuations is left out. Without this omission the
+same program counts the words for the constant list of `M` letters. `exists_choices` says that
+there are lists with this count.
 -/
 
 namespace PowerFree
@@ -25,7 +28,7 @@ variable {α : Type} {c : ℕ → ℕ}
 section
 open Finset
 open scoped Classical
-open LargeLists (continuations)
+open LargeLists (Path continuations mem_continuations)
 
 variable {choices : List α → Finset α}
 
@@ -47,6 +50,14 @@ theorem countFrom_succ (u : List α) (k : ℕ) :
     obtain ⟨s, _, rfl⟩ := mem_image.mp (mem_filter.mp ha).1
     obtain ⟨t, _, ht⟩ := mem_image.mp (mem_filter.mp hb).1
     exact hne (List.cons.inj ht).1.symm
+
+variable {choices' : List α → Finset α} in
+theorem countFrom_congr {h : List α} (hh : ∀ v, choices (h ++ v) = choices' (h ++ v)) (k : ℕ) :
+    countFrom c choices h k = countFrom c choices' h k := by
+  unfold countFrom
+  congr 1
+  ext v
+  simp only [mem_filter, mem_continuations, Path, hh]
 
 theorem countFrom_bad {u : List α} (h : ¬ Good c u) (k : ℕ) : countFrom c choices u k = 0 := by
   unfold countFrom
@@ -96,110 +107,224 @@ theorem good_cons_iff {r : List ℕ} {a : ℕ} (hr : Good c r) :
     rwa [show s + 1 + i = s + i + 1 by omega, show s + 1 + p + i = s + p + i + 1 by omega,
       List.getElem?_cons_succ, List.getElem?_cons_succ] at h2
 
-/-- The number of good words that continue the good word `r` by `k` letters below 5 and follow the
-lists. -/
-def count (c : ℕ → ℕ) (lists : List ℕ → List ℕ) : ℕ → List ℕ → ℕ
-  | 0, _ => 1
-  | k+1, r => ([0, 1, 2, 3, 4].map fun a =>
-      if a ∈ lists r ∧ ∀ p < r.length + 2, ¬ Begins c (a :: r) p then count c lists k (a :: r)
-      else 0).sum
+/-- `f n`, where `n` is evaluated first. -/
+def force (n : ℕ) (f : ℕ → ℕ) : ℕ := Nat.rec (f 0) (fun n _ => f (n+1)) n
 
-theorem count_eq {lists : List ℕ → List ℕ}
-    (h : ∀ r, (∀ a ∈ r, a < 5) → ∀ a ∈ lists r, a < 5) (k : ℕ) (r : List ℕ) (hr : Good c r)
-    (hr5 : ∀ a ∈ r, a < 5) :
-    count c lists k r = countFrom c (fun u => (lists u.reverse).toFinset) r.reverse k := by
-  induction k generalizing r with
-  | zero => rw [count, countFrom_zero, ite_eq_left hr.reverse]
+theorem force_eq (n : ℕ) (f : ℕ → ℕ) : force n f = f n := by cases n <;> rfl
+
+/-- `s` plus the sum of `l`. If `skip` holds, the largest number in `m :: l` is subtracted. -/
+def total (skip : Bool) (s m : ℕ) : List ℕ → ℕ
+  | [] => if skip then s - m else s
+  | a :: l => force a fun a => force (s+a) fun s => force (max m a) fun m => total skip s m l
+
+theorem total_eq (skip : Bool) (l : List ℕ) (s m : ℕ) :
+    total skip s m l = s + l.sum - if skip then max m (l.foldr max 0) else 0 := by
+  induction l generalizing s m with
+  | nil => cases skip <;> simp [total]
+  | cons a l ih =>
+    rw [total, force_eq, force_eq, force_eq, ih, List.sum_cons, List.foldr_cons, Nat.add_assoc,
+      Nat.max_assoc]
+
+/-- The least number of good words that continue the word `r` with the letters `0, …, b-1` by `k`
+letters, if all of `M` letters, or all but one, are offered each time. -/
+def fewest (c : ℕ → ℕ) (M : ℕ) (skip : Bool) : ℕ → List ℕ → ℕ → ℕ
+  | 0, _, _ => 1
+  | k+1, r, b =>
+    let next := fun x => if ∀ p < r.length + 2, ¬ Begins c (x :: r) p then
+      fewest c M skip k (x :: r) (max b (x+1)) else 0
+    if b < M then force (next b) fun f =>
+      total skip 0 0 ((List.range b).map next ++ List.replicate (M-b) f)
+    else total skip 0 0 ((List.range b).map next)
+
+/-! ## Lists with this count -/
+
+open Finset
+
+theorem countFrom_map {choices : List ℕ → Finset ℕ} (π : ℕ ≃ ℕ) (u : List ℕ) (k : ℕ) :
+    countFrom c (fun v => (choices (v.map π.symm)).map π.toEmbedding) (u.map π) k =
+      countFrom c choices u k := by
+  induction k generalizing u with
+  | zero =>
+    classical
+    rw [countFrom_zero, countFrom_zero]
+    exact if_congr (good_map fun _ _ _ _ h => π.injective h) rfl rfl
   | succ k ih =>
-    have h1 : (lists r).toFinset = (Finset.range 5).filter (· ∈ lists r) := by
-      ext a
-      simpa using h r hr5 a
-    have h2 : ∀ a < 5, (if a ∈ lists r ∧ ∀ p < r.length + 2, ¬ Begins c (a :: r) p then
-        count c lists k (a :: r) else 0) = if a ∈ lists r then
-          countFrom c (fun u => (lists u.reverse).toFinset) (r.reverse ++ [a]) k else 0 := by
-      intro a ha
-      by_cases hg : Good c (a :: r)
-      · refine if_congr (and_iff_left ((good_cons_iff hr).mp hg)) ?_ rfl
-        rw [ih _ hg (List.forall_mem_cons.mpr ⟨ha, hr5⟩), List.reverse_cons]
-      · rw [ite_eq_right fun h => hg ((good_cons_iff hr).mpr h.2),
-          countFrom_bad fun h => hg (by simpa using h.reverse), ite_self]
-    rw [count, countFrom_succ, List.reverse_reverse, h1, Finset.sum_filter]
-    simp [Finset.sum_range_succ, h2, Nat.add_assoc]
+    rw [countFrom_succ, countFrom_succ, List.map_map, Equiv.symm_comp_self, List.map_id, sum_map]
+    refine sum_congr rfl fun a _ => ?_
+    rw [← ih, List.map_append]
+    rfl
 
-/-! ## Names of letters -/
+/-- Lists of `q` letters below `M`. -/
+def Lists (q M : ℕ) (choices : List ℕ → Finset ℕ) : Prop :=
+  ∀ v, (choices v).card = q ∧ choices v ⊆ range M
 
-/-- The letters of `r` in the order of their first appearance, then the other ones below 5. -/
-def letters (r : List ℕ) : List ℕ := ([4, 3, 2, 1, 0] ++ r).dedup.reverse
-
-/-- The list after `r`, if `names` tells which names to offer after a word written in names. -/
-def offer (names : List ℕ → List ℕ) (r : List ℕ) : List ℕ :=
-  (names (r.map (letters r).idxOf)).map fun i => (letters r).getD i 0
-
-theorem mem_letters {r : List ℕ} {a : ℕ} : a ∈ letters r ↔ a < 5 ∨ a ∈ r := by
-  simp only [letters, List.mem_reverse, List.mem_dedup, List.mem_append]
-  refine or_congr_left ?_
-  simp only [List.mem_cons, List.not_mem_nil, or_false]
-  omega
-
-theorem le_length_letters (r : List ℕ) : 5 ≤ (letters r).length :=
-  le_trans (Finset.card_le_card (s := Finset.range 5) fun _ ha =>
-    List.mem_toFinset.mpr (mem_letters.mpr (.inl (Finset.mem_range.mp ha))))
-    (List.toFinset_card_le _)
-
-theorem offer_lt {names : List ℕ → List ℕ} (h : ∀ v, ∀ i ∈ names v, i < 5) (r : List ℕ)
-    (hr : ∀ a ∈ r, a < 5) : ∀ a ∈ offer names r, a < 5 := by
-  intro a ha
-  obtain ⟨i, hi, rfl⟩ := List.mem_map.mp ha
-  have h1 := (h _ i hi).trans_le (le_length_letters r)
-  rw [List.getD_eq_getElem _ _ h1]
-  exact (mem_letters.mp (List.getElem_mem h1)).elim id (hr _)
-
-theorem offer_nodup {names : List ℕ → List ℕ} (h : ∀ v, (names v).Nodup ∧ ∀ i ∈ names v, i < 5)
-    (r : List ℕ) : (offer names r).Nodup := by
-  have h1 : (letters r).Nodup := List.nodup_reverse.mpr (List.nodup_dedup _)
-  have h2 := le_length_letters r
-  refine (h _).1.map_on fun i hi j hj hij => ?_
-  have hi := (h _).2 i hi
-  have hj := (h _).2 j hj
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hij
-  exact h1.getElem_inj_iff.mp hij
-
-/-- Three letters: only after a word `0 1` the letters `1, 2, 3` are offered, else `0, 1, 2`. -/
-def namesThree (r : List ℕ) : List ℕ := if r = [1, 0] then [1, 2, 3] else [0, 1, 2]
-
-/-- Four letters: six exceptions, after `01231`, `012314`, `0123140`, `0123142`, `01231401` and
-`01231421`. -/
-def namesFour (r : List ℕ) : List ℕ :=
-  if r = [1, 3, 2, 1, 0] ∨ r = [2, 4, 1, 3, 2, 1, 0] then [1, 2, 3, 4]
-  else if r = [4, 1, 3, 2, 1, 0] ∨ r = [1, 0, 4, 1, 3, 2, 1, 0] ∨
-    r = [1, 2, 4, 1, 3, 2, 1, 0] then [0, 1, 2, 4]
-  else if r = [0, 4, 1, 3, 2, 1, 0] then [0, 1, 3, 4]
-  else [0, 1, 2, 3]
+theorem exists_choices {M : ℕ} (hM : 1 ≤ M) (skip : Bool) (k : ℕ) (r : List ℕ) (b : ℕ)
+    (hb : b ≤ M) (hr : ∀ x ∈ r, x < b) (hg : Good c r) :
+    ∃ choices, Lists (if skip then M - 1 else M) M choices ∧
+      countFrom c choices r.reverse k = fewest c M skip k r b := by
+  obtain ⟨q, hq⟩ : ∃ q, q = if skip then M - 1 else M := ⟨_, rfl⟩
+  rw [← hq]
+  have hqM : q ≤ M := by rw [hq]; split <;> omega
+  have h0 : Lists q M fun _ => range q := fun _ =>
+    ⟨card_range q, range_subset_range.mpr hqM⟩
+  induction k generalizing r b with
+  | zero =>
+    classical
+    exact ⟨_, h0, by rw [countFrom_zero, ite_eq_left hg.reverse, fewest]⟩
+  | succ k ih =>
+    let next := fun x => if ∀ p < r.length + 2, ¬ Begins c (x :: r) p then
+      fewest c M skip k (x :: r) (max b (x+1)) else 0
+    let num := fun x => if x < b then next x else next b
+    have h1 : ∀ x ≤ b, x < M → ∃ choices, Lists q M choices ∧
+        countFrom c choices (r.reverse ++ [x]) k = next x := by
+      intro x hx hxM
+      by_cases hgx : Good c (x :: r)
+      · obtain ⟨ch, h2, h3⟩ := ih (x :: r) (max b (x+1)) (by omega)
+          (List.forall_mem_cons.mpr ⟨by omega, fun y hy => (hr y hy).trans_le (le_max_left _ _)⟩)
+          hgx
+        refine ⟨ch, h2, ?_⟩
+        rw [← List.reverse_cons, h3]
+        exact (ite_eq_left ((good_cons_iff hg).mp hgx)).symm
+      · refine ⟨_, h0, ?_⟩
+        rw [countFrom_bad fun h => hgx (by simpa using h.reverse)]
+        exact (ite_eq_right fun h => hgx ((good_cons_iff hg).mpr h)).symm
+    have h2 : ∀ x, ∃ choices, Lists q M choices ∧
+        (x < M → countFrom c choices (r.reverse ++ [x]) k = num x) := by
+      intro x
+      by_cases hxM : x < M
+      swap
+      · exact ⟨_, h0, fun h => absurd h hxM⟩
+      rcases Nat.lt_or_ge x b with hx | hx
+      · obtain ⟨ch, h3, h4⟩ := h1 x hx.le hxM
+        exact ⟨ch, h3, fun _ => by simp only [num, hx, ite_true, h4]⟩
+      · obtain ⟨ch, h3, h4⟩ := h1 b le_rfl (by omega)
+        let π := Equiv.swap b x
+        have h5 : (r.reverse ++ [b]).map π = r.reverse ++ [x] := by
+          rw [List.map_append, List.map_singleton, Equiv.swap_apply_left]
+          congr 1
+          refine (List.map_congr_left fun y hy => ?_).trans (List.map_id _)
+          have := hr y (List.mem_reverse.mp hy)
+          exact Equiv.swap_apply_of_ne_of_ne (by omega) (by omega)
+        refine ⟨fun v => (ch (v.map π.symm)).map π.toEmbedding, fun v => ⟨?_, fun y hy => ?_⟩,
+          fun _ => ?_⟩
+        · rw [card_map]
+          exact (h3 _).1
+        · obtain ⟨z, hz, rfl⟩ := mem_map.mp hy
+          have hz := mem_range.mp ((h3 _).2 hz)
+          rw [mem_range, Equiv.coe_toEmbedding]
+          simp only [π, Equiv.swap_apply_def]
+          split_ifs <;> omega
+        · rw [← h5, countFrom_map, h4]
+          simp only [num, Nat.not_lt.mpr hx, ite_false]
+    choose ch h3 h4 using h2
+    -- the list at `r` and the lists after it
+    have glue : ∀ A : Finset ℕ, A.card = q → A ⊆ range M → ∃ choices, Lists q M choices ∧
+        countFrom c choices r.reverse (k+1) = ∑ x ∈ A, num x := by
+      intro A hA hAM
+      refine ⟨fun v => if v = r.reverse then A else ch (v.getD r.length 0) v, fun v => ?_, ?_⟩
+      · simp only
+        split
+        exacts [⟨hA, hAM⟩, h3 _ v]
+      · rw [countFrom_succ, ite_eq_left rfl]
+        refine sum_congr rfl fun x hx => ?_
+        rw [← h4 x (mem_range.mp (hAM hx))]
+        refine countFrom_congr (fun v => ?_) k
+        have h5 : r.reverse ++ [x] ++ v ≠ r.reverse := fun h => by
+          have := congrArg List.length h
+          simp at this
+        have h6 : (r.reverse ++ [x] ++ v).getD r.length 0 = x := by
+          simp [List.getD_eq_getElem?_getD]
+        rw [ite_eq_right h5, h6]
+    -- the program
+    have h5 : fewest c M skip (k+1) r b = total skip 0 0 ((List.range M).map num) := by
+      have h6 : (List.range M).map num =
+          (List.range b).map next ++ List.replicate (M-b) (next b) := by
+        conv_lhs => rw [show M = b + (M-b) by omega, List.range_add, List.map_append, List.map_map]
+        congr 1
+        · refine List.map_congr_left fun x hx => ?_
+          simp only [num, List.mem_range.mp hx, ite_true]
+        · refine List.eq_replicate_iff.mpr ⟨by simp, fun y hy => ?_⟩
+          obtain ⟨i, -, rfl⟩ := List.mem_map.mp hy
+          simp [num]
+      rw [h6, fewest]
+      split
+      · rw [force_eq]
+      · rw [show M - b = 0 by omega, List.replicate_zero, List.append_nil]
+    have h6 : ((List.range M).map num).sum = ∑ x ∈ range M, num x := rfl
+    rw [h5, total_eq, h6, Nat.zero_add]
+    cases skip with
+    | false =>
+      obtain rfl : q = M := by simpa using hq
+      simpa using glue (range q) (card_range q) subset_rfl
+    | true =>
+      have hq : q = M - 1 := by simpa using hq
+      obtain ⟨x, hx, hmax⟩ := exists_max_image (range M) num ⟨0, mem_range.mpr hM⟩
+      have h7 : ((List.range M).map num).foldr max 0 = num x := by
+        have h8 : ∀ l : List ℕ, (∀ y ∈ l, y ≤ num x) → l.foldr max 0 ≤ num x := fun l => by
+          induction l with
+          | nil => simp
+          | cons a l ih => simp only [List.forall_mem_cons, List.foldr_cons, max_le_iff]; tauto
+        have h9 : ∀ l : List ℕ, num x ∈ l → num x ≤ l.foldr max 0 := fun l => by
+          induction l with
+          | nil => simp
+          | cons a l ih =>
+            simp only [List.mem_cons, List.foldr_cons, le_max_iff]
+            exact fun h => h.imp (fun h => h.le) ih
+        refine le_antisymm (h8 _ fun y hy => ?_)
+          (h9 _ (List.mem_map_of_mem (List.mem_range.mpr (mem_range.mp hx))))
+        obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hy
+        exact hmax z (mem_range.mpr (List.mem_range.mp hz))
+      obtain ⟨choices, h8, h9⟩ := glue ((range M).erase x)
+        (by rw [card_erase_of_mem hx, card_range, hq]) (erase_subset _ _)
+      refine ⟨choices, h8, ?_⟩
+      have := add_sum_erase (range M) num hx
+      rw [h9, h7, Nat.zero_max, ite_eq_left rfl]
+      omega
 
 /-! ## The counts -/
 
-theorem count_five_thirds : count (fun p => (2 * p + 2) / 3) (offer namesThree) 8 [] = 24 ∧
-    count (fun p => (2 * p + 2) / 3) (fun _ => List.range 3) 8 [] = 30 := by
+theorem count_five_thirds : fewest (fun p => (2 * p + 2) / 3) 4 true 8 [] 0 = 24 ∧
+    fewest (fun p => (2 * p + 2) / 3) 3 false 8 [] 0 = 30 := by
   decide +kernel
 
-theorem count_eight_fifths : count (fun p => (3 * p + 4) / 5) (offer namesThree) 8 [] = 24 ∧
-    count (fun p => (3 * p + 4) / 5) (fun _ => List.range 3) 8 [] = 30 := by
+theorem count_eight_fifths : fewest (fun p => (3 * p + 4) / 5) 4 true 8 [] 0 = 24 ∧
+    fewest (fun p => (3 * p + 4) / 5) 3 false 8 [] 0 = 30 := by
   decide +kernel
 
-theorem count_eight_fifths_plus : count (fun p => 3 * p / 5 + 1) (offer namesThree) 8 [] = 24 ∧
-    count (fun p => 3 * p / 5 + 1) (fun _ => List.range 3) 8 [] = 30 := by
+theorem count_eight_fifths_plus : fewest (fun p => 3 * p / 5 + 1) 4 true 8 [] 0 = 24 ∧
+    fewest (fun p => 3 * p / 5 + 1) 3 false 8 [] 0 = 30 := by
   decide +kernel
 
-theorem count_three_halves_plus : count (fun p => 1 * p / 2 + 1) (offer namesThree) 8 [] = 24 ∧
-    count (fun p => 1 * p / 2 + 1) (fun _ => List.range 3) 8 [] = 30 := by
+theorem count_three_halves_plus : fewest (fun p => 1 * p / 2 + 1) 4 true 8 [] 0 = 24 ∧
+    fewest (fun p => 1 * p / 2 + 1) 3 false 8 [] 0 = 30 := by
   decide +kernel
 
-theorem count_three_halves : count (fun p => (1 * p + 1) / 2) (offer namesFour) 9 [] = 192 ∧
-    count (fun p => (1 * p + 1) / 2) (fun _ => List.range 4) 9 [] = 216 := by
+theorem count_three_halves : fewest (fun p => (1 * p + 1) / 2) 5 true 9 [] 0 = 192 ∧
+    fewest (fun p => (1 * p + 1) / 2) 4 false 9 [] 0 = 216 := by
   decide +kernel
 
-theorem count_seven_fifths_plus : count (fun p => 2 * p / 5 + 1) (offer namesFour) 9 [] = 192 ∧
-    count (fun p => 2 * p / 5 + 1) (fun _ => List.range 4) 9 [] = 216 := by
+theorem count_seven_fifths_plus : fewest (fun p => 2 * p / 5 + 1) 5 true 9 [] 0 = 192 ∧
+    fewest (fun p => 2 * p / 5 + 1) 4 false 9 [] 0 = 216 := by
+  decide +kernel
+
+theorem count_three_halves_five : fewest (fun p => (1 * p + 1) / 2) 6 true 9 [] 0 = 17880 ∧
+    fewest (fun p => (1 * p + 1) / 2) 5 false 9 [] 0 = 18000 := by
+  decide +kernel
+
+theorem count_seven_fifths_plus_five : fewest (fun p => 2 * p / 5 + 1) 6 true 9 [] 0 = 17880 ∧
+    fewest (fun p => 2 * p / 5 + 1) 5 false 9 [] 0 = 18000 := by
+  decide +kernel
+
+theorem count_four_thirds_plus_five : fewest (fun p => 1 * p / 3 + 1) 6 true 9 [] 0 = 16440 ∧
+    fewest (fun p => 1 * p / 3 + 1) 5 false 9 [] 0 = 16560 := by
+  decide +kernel
+
+theorem count_five_fourths_plus_five : fewest (fun p => 1 * p / 4 + 1) 6 true 10 [] 0 = 960 ∧
+    fewest (fun p => 1 * p / 4 + 1) 5 false 10 [] 0 = 1080 := by
+  decide +kernel
+
+theorem count_four_thirds_five : fewest (fun p => (1 * p + 2) / 3) 6 true 11 [] 0 = 1200 ∧
+    fewest (fun p => (1 * p + 2) / 3) 5 false 11 [] 0 = 1440 := by
   decide +kernel
 
 end PowerFree

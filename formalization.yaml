@@ -18,15 +18,21 @@ project:
     q different letters. Offering the same q letters at every vertex gives
     equality. If one list is fixed for each position, only equal lists give
     equality, from the first length at which a word is excluded. This is
-    proved here for the same powers, exponents and numbers c(p), except that
-    for q = 2 the exponent beta must be at least 4. For lists that depend on
-    the earlier letters it is false; the paper has an example, which is not
-    formalized. Further statements give a lower bound for growth, words of
-    every length without exponents above 1 + 1/t if q >= t + 2 sqrt(t), and
-    counterexamples for six forbidden exponents below 2, with q = 3 or q = 4.
-    The proof compares each vertex with the constant tree through its last q
-    different letters, and pays for the powers this comparison misses with
-    fees on edges that write a new letter.
+    proved here for the same powers, exponents and numbers c(p). For lists
+    that depend on the earlier letters it is false; the paper has an example,
+    which is not formalized. If letters are drawn at random and none ever has
+    conditional probability above 1/q, the word is good at least with the
+    probability for independent uniform letters from q letters; for
+    independent letters there is equality only for uniform letters from one
+    set, again from that length on. Further statements give a lower bound for
+    growth; infinite words without exponents above 1 + 1/t if q >= t + 2
+    sqrt(t), and with all exponents smaller than 1 + 1/(sqrt(q) - 1)^2 if q >=
+    2; the same growth rate for lists as for one alphabet; and, for one list at
+    each place of a circle, a fixed share of words that are good on the
+    circle. For eleven pairs of q = 3, 4 or 5 and a forbidden exponent below 2
+    there are counterexamples. The proof compares each vertex with the constant tree
+    through its last q different letters, and pays for the powers this
+    comparison misses with fees on edges that write a new letter.
   authors: ["Sinity"]
   responsible_maintainers: ["Sinity"]
   license: "Apache-2.0"
@@ -43,7 +49,7 @@ sources:
     type: paper
     relationship: formalizes
     id: "https://hexagonmath.org/2612.06314"
-    note: "The paper of this project, also in paper/. Its Theorems 1 and 2 are formalized here, and also Theorem 3 (for q = 2 only from exponent 4 on) and parts of Theorem 5 and of Table 8."
+    note: "The paper of this project, also in paper/. Its Theorems 1 and 2 are formalized here, and also Theorems 3, 4 and 6, the upper bound of Theorem 5 and eleven rows of Table 8."
   - title: "Square-free words from large lists"
     authors: ["Sinity"]
     type: paper
@@ -52,10 +58,9 @@ sources:
     note: "Squares, q >= 4 (version 2); source of the method."
 status:
   scope: >-
-    The 24 theorems in comparator.json. Not covered: growth rates, random letters, the
-    bounds on the list repetition threshold, infinite words and circular words
-    in Section 11; Theorem 3 for q = 2 and exponents between 3 and 4; and the
-    counterexamples for q = 5 in Section 12.
+    The 45 theorems in comparator.json. Not covered: the lower bound for the
+    list repetition threshold in Section 11, and the counterexamples for q = 5
+    and lengths 13 and 14 in Section 12.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -138,13 +143,49 @@ alignment:
       lean: "Check.power_free_eq"
       module: "CheckMore"
       status: proved
-    - source: "paper, Theorem 3, exponents at least beta: q >= 3, beta > 2; q = 2, beta >= 4"
+    - source: "paper, Theorem 3, exponents at least beta: q >= 3, beta > 2; q = 2, beta > 3"
       lean: "Check.exponent_free_eq"
       module: "CheckMore"
       status: proved
-    - source: "paper, Theorem 3, exponents greater than beta: q >= 3, beta >= 2; q = 2, beta >= 4"
+    - source: "paper, Theorem 3, exponents greater than beta: q >= 3, beta >= 2; q = 2, beta >= 3"
       lean: "Check.exponent_plus_free_eq"
       module: "CheckMore"
+      status: proved
+    - source: "paper, Theorem 4, the general step, for any property of words"
+      lean: "Check.random_letters"
+      module: "CheckRandom"
+      status: proved
+    - source: "paper, Theorem 4, inequality in the cases of Theorem 1"
+      lean: "Check.random_match_sequences"
+      module: "CheckRandom"
+      status: proved
+    - source: "paper, Theorem 4, inequality, k-th powers"
+      lean: "Check.random_power_free"
+      module: "CheckRandom"
+      status: proved
+    - source: "paper, Theorem 4, inequality, exponents at least beta"
+      lean: "Check.random_exponent_free"
+      module: "CheckRandom"
+      status: proved
+    - source: "paper, Theorem 4, inequality, exponents greater than beta"
+      lean: "Check.random_exponent_plus_free"
+      module: "CheckRandom"
+      status: proved
+    - source: "paper, Theorem 4, equality in the cases of Theorem 1"
+      lean: "Check.random_match_sequences_eq"
+      module: "CheckRandom"
+      status: proved
+    - source: "paper, Theorem 4, equality, k-th powers"
+      lean: "Check.random_power_free_eq"
+      module: "CheckRandom"
+      status: proved
+    - source: "paper, Theorem 4, equality, exponents at least beta"
+      lean: "Check.random_exponent_free_eq"
+      module: "CheckRandom"
+      status: proved
+    - source: "paper, Theorem 4, equality, exponents greater than beta"
+      lean: "Check.random_exponent_plus_free_eq"
+      module: "CheckRandom"
       status: proved
     - source: "paper, Section 11, growth after a word with a new last letter"
       lean: "Check.growth"
@@ -181,5 +222,53 @@ alignment:
     - source: "paper, Table 8, exponent 7/5+, q = 4"
       lean: "Check.seven_fifths_plus"
       module: "CheckMore"
+      status: proved
+    - source: "paper, Table 8, exponent 3/2, q = 5"
+      lean: "Check.three_halves_five"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 8, exponent 7/5+, q = 5"
+      lean: "Check.seven_fifths_plus_five"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 8, exponent 4/3+, q = 5"
+      lean: "Check.four_thirds_plus_five"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 8, exponent 5/4+, q = 5"
+      lean: "Check.five_fourths_plus_five"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Table 8, exponent 4/3, q = 5"
+      lean: "Check.four_thirds_five"
+      module: "CheckMore"
+      status: proved
+    - source: "paper, Theorem 5, last statement, infinite words"
+      lean: "Check.infinite_word"
+      module: "CheckLimits"
+      status: proved
+    - source: "paper, Theorem 5, upper bound for the list repetition threshold"
+      lean: "Check.threshold"
+      module: "CheckLimits"
+      status: proved
+    - source: "paper, Section 11, growth rates, exponents at least beta"
+      lean: "Check.growth_rate"
+      module: "CheckLimits"
+      status: proved
+    - source: "paper, Section 11, growth rates, exponents greater than beta"
+      lean: "Check.growth_rate_plus"
+      module: "CheckLimits"
+      status: proved
+    - source: "paper, Theorem 6, squares, q >= 5"
+      lean: "Check.circular_square_free"
+      module: "CheckLimits"
+      status: proved
+    - source: "paper, Theorem 6, exponents at least beta"
+      lean: "Check.circular_exponent_free"
+      module: "CheckLimits"
+      status: proved
+    - source: "paper, Theorem 6, exponents greater than beta"
+      lean: "Check.circular_exponent_plus_free"
+      module: "CheckLimits"
       status: proved
 acknowledgements: "Matthieu Rosenfeld, whose questions started this work, and the Lean and Mathlib communities."

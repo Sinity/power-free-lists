@@ -1,12 +1,16 @@
 module
 
 public import PowerFree.BelowTwo
+public import PowerFree.Circular
 public import PowerFree.Equality
 public import PowerFree.Exponents
+public import PowerFree.Infinite
 public import PowerFree.Integral
 public import PowerFree.ListGrowth
+public import PowerFree.RandomWords
 public import PowerFree.ThreeHigh
 public import PowerFree.ThreeLow
+public import PowerFree.Threshold
 public import PowerFree.ThueMorse
 public import PowerFree.TwoLetters
 public import PowerFree.TwoLow
@@ -14,7 +18,8 @@ public import PowerFree.TwoLow
 /-!
 # Power-free words from lists
 
-The statements are in `Check.lean` and `CheckMore.lean`. Lemma numbers are those of the paper.
+The statements are in `Check.lean`, `CheckMore.lean`, `CheckRandom.lean` and `CheckLimits.lean`.
+Lemma numbers are those of the paper.
 
 * Lemma 1, growth: `Growth`, `W_lower`, `W_step_run`; its constants: `Constants`,
   `Constants.rates`
@@ -40,11 +45,16 @@ The statements are in `Check.lean` and `CheckMore.lean`. Lemma numbers are those
   `TwoWords`, `TwoLoss`, `lossBound`; the programs `TwoRate`, `TwoNumbers`; growth `TwoGrowth`,
   `slow_all`; Lemma 17, gaps: `TwoGaps`, `Class.gap_return`, `Class.gap_same`; Lemma 18, payers:
   `TwoPayers`, `Late.turn`, `Class.treeBound`; the seven classes: `TwoNear`, `TwoClass1` to
-  `TwoClass7`; all exponents above 3: `TwoLow`, `treeBound_ceil_two`, `treeBound_floor_two`
+  `TwoClass7`; all exponents above 3: `TwoRun`, `TwoSeq`, `TwoLow`, `twoSeq_ceil`, `twoSeq_floor`
 * Equality only for equal lists: `Equality`, `Rates.runLt`, `LowSeq.runLt`, `runLt_two`,
-  `le_of_minimal`, `fixed_eq`; two letters: `ThueMorse`, `exists_good_run`, and
+  `Class.runLt`, `le_of_minimal`, `fixed_eq`; two letters: `ThueMorse`, `exists_good_run`, and
   `le_countFrom_below`
 * Growth for lists: `ListGrowth`, `mul_countFrom_le`, `countFrom_growth`, `sum_div_le`
-* Counterexamples below exponent 2: `BelowTwo`, `count`, `count_eq`
+* Counterexamples below exponent 2: `BelowTwo`, `fewest`, `exists_choices`
 * `k`-th powers as a match sequence: `Integral`, `good_mul_iff`
+* Theorem 4, random letters: `RandomAverage`, `exists_choices`; `RandomLists`, `uniform_of_le`;
+  `RandomWords`, `prob_ge`, `prob_eq_iff`
+* Infinite words: `Infinite`, `exists_infinite`; the upper bound of Theorem 5: `Threshold`,
+  `sqrt_add_sum_le`
+* Theorem 6, circular words: `Circular`, `pow_mul_line_le`, `card_across_le`, `circle_ge`
 -/
