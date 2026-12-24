@@ -1,5 +1,7 @@
 # Power-free words from lists
 
+**This repository has moved to [words-from-lists](https://github.com/Sinity/words-from-lists), folder [`papers/power-free`](https://github.com/Sinity/words-from-lists/tree/main/papers/power-free), with its history.** New versions of the paper and of the Lean proofs appear only there. This repository stays readable but is no longer maintained.
+
 [Paper (PDF)](paper/power-free-lists.pdf) · [Statements and definitions with proofs: `Check.lean`](Check.lean) · [Statements only: `Challenge.lean`](Challenge.lean) · [Hexagon 2612.06314](https://hexagonmath.org/2612.06314) · [Diderot](https://projectdiderot.com/papers/64e90094-e10e-4dbc-b703-944ffbe1541b)
 
 A word is *cube-free* if no block stands three times in a row: `0010011` is cube-free, `01000` is not. Suppose that at every step someone offers a list of *q* letters, which may depend on everything written so far, and the next letter must come from the list. Which lists leave the fewest cube-free words?
